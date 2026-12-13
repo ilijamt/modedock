@@ -167,6 +167,8 @@ enum SettingsKey {
     static let profileCycleScope = "profileCycleScope"
     static let brightnessKeysAllScreens = "brightnessKeysAllScreens"
     static let dimBelowMinimum = "dimBelowMinimum"
+    /// JSON object from "vendor-model-serial" to a name.
+    static let screenNames = "screenNames"
     static let ddcWriteIntervalSteps = [10, 20, 30, 50, 75, 100, 150, 200, 300]
 
     static var all: [String] { ConfigGroup.allCases.flatMap(\.settingKeys) }

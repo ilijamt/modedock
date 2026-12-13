@@ -113,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated {
                 self?.applyBrightnessSettings()
                 self?.brightnessKeys.update()
+                self?.screens.customNames = ScreenNames.load()
             }
         }
         // Changes made in the panel are confirmed inline; the panel only needs to move back under
@@ -159,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await self.profiles.autoApplyIfNeeded()
             }
         }
+        screens.customNames = ScreenNames.load()
         Task {
             await screens.start()
             await brightness.refresh(displays: screens.screens.map(\.display))

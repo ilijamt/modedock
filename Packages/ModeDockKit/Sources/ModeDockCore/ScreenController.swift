@@ -35,6 +35,15 @@ public final class ScreenController {
         didSet { defaults.set(disabled.map { Int($0) }, forKey: Self.disabledKey) }
     }
     private var known: [CGDirectDisplayID: Display] = [:]
+    /// Names the user gave screens; they replace the name macOS reports everywhere.
+    public var customNames: [DisplayIdentity: String] = [:] {
+        didSet { if customNames != oldValue { refresh() } }
+    }
+
+    /// The name macOS reports, before any custom name.
+    public func systemName(of display: Display) -> String {
+        known[display.id]?.name ?? display.name
+    }
     private var ddcCapable: Set<DisplayIdentity> = []
     private var standby: Set<DisplayIdentity> = []
 
@@ -153,7 +162,11 @@ public final class ScreenController {
             displays
             .sorted { ($0.isBuiltin ? 0 : 1, $0.id) < ($1.isBuiltin ? 0 : 1, $1.id) }
             .map { display in
-                Screen(
+                var display = display
+                if let name = customNames[display.identity]?.trimmingCharacters(in: .whitespaces), !name.isEmpty {
+                    display.name = name
+                }
+                return Screen(
                     display: display,
                     supportsDDC: ddcCapable.contains(display.identity),
                     isInStandby: standby.contains(display.identity),

@@ -73,6 +73,17 @@ struct ScreenControllerTests {
         #expect(controller.screens.map(\.supportsDDC) == [false, true])
     }
 
+    @Test func customNamesReplaceSystemNames() async {
+        let (controller, _, _) = await make()
+        let original = controller.screens[1].display.name
+        controller.customNames = [external.identity: "Left monitor", builtin.identity: "  "]
+        #expect(controller.screens[1].display.name == "Left monitor")
+        #expect(controller.systemName(of: controller.screens[1].display) == original)
+        #expect(controller.screens[0].display.name == builtin.name)
+        controller.customNames = [:]
+        #expect(controller.screens[1].display.name == original)
+    }
+
     @Test func disablesAndReenables() async {
         let (controller, system, _) = await make()
         controller.setEnabled(false, screen: 5)

@@ -4089,6 +4089,9 @@
         }
       }
     },
+    "Names:": {
+
+    },
     "Native": {
       "localizations": {
         "ja": {
@@ -6127,6 +6130,9 @@
         }
       }
     },
+    "Shown instead of the name macOS gives the screen. Leave empty to use that name.": {
+
+    },
     "Shown. Click to hide it.": {
       "extractionState": "stale",
       "localizations": {
@@ -7075,6 +7081,9 @@
           }
         }
       }
+    },
+    "Two identical monitors that don't report a serial number share one name.": {
+
     },
     "Type a duration, like 45m or 1h30.": {
       "localizations": {

@@ -445,6 +445,10 @@ private struct DisplaySettingsView: View {
 
             BrightnessKeysToggle()
             DimBelowMinimumToggle()
+
+            SettingsGap()
+
+            ScreenNamesEditor(screens: screens)
             LabeledContent("Monitor updates:") {
                 HStack {
                     Slider(value: intervalStep, in: 0...Double(steps.count - 1), step: 1)
@@ -573,6 +577,29 @@ private struct ShortcutSettingsView: View {
                 }
             }
         }
+    }
+}
+
+private struct ScreenNamesEditor: View {
+    let screens: ScreenController
+
+    var body: some View {
+        LabeledContent("Names:") {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(screens.screens) { screen in
+                    let identity = screen.display.identity
+                    TextField(
+                        screens.systemName(of: screen.display),
+                        text: Binding(
+                            get: { screens.customNames[identity] ?? "" },
+                            set: { ScreenNames.set($0, for: identity) })
+                    )
+                    .frame(width: 220)
+                }
+            }
+        }
+        .help("Shown instead of the name macOS gives the screen. Leave empty to use that name.")
+        SettingsNote("Two identical monitors that don't report a serial number share one name.")
     }
 }
 
