@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !setup.showIfNeeded() { UsageDataPrompt.askIfNeeded() }
         }
         AppAppearance.apply()
-        applyDDCWriteInterval()
+        applyBrightnessSettings()
         if LidSleepHelper.hasLid { power.lidSleep = LidSleepHelper.shared }
         // Keep Awake only stops idle sleep, so a sleep that happens anyway (Sleep Mac, closing the
         // lid, Apple menu → Sleep) was asked for: that's the end of the Keep Awake session.
@@ -111,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.applyDDCWriteInterval()
+                self?.applyBrightnessSettings()
                 self?.brightnessKeys.update()
             }
         }
@@ -204,9 +204,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         brightnessKeys.update()
     }
 
-    private func applyDDCWriteInterval() {
+    private func applyBrightnessSettings() {
         let milliseconds = UserDefaults.standard.object(forKey: SettingsKey.ddcWriteInterval) as? Int
         brightness.ddcWriteInterval = .milliseconds(milliseconds ?? SettingsKey.ddcWriteIntervalDefault)
+        brightness.dimBelowMinimum = UserDefaults.standard.bool(forKey: SettingsKey.dimBelowMinimum)
     }
 
     private func refreshBrightness() {

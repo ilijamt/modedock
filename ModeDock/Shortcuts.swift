@@ -112,7 +112,7 @@ final class ShortcutActions {
                 hud.show(String(localized: "No screen supports brightness"), systemImage: "sun.max")
                 return
             }
-            hud.show(String(localized: "Brightness"), systemImage: "sun.max.fill", level: level.value)
+            hud.show(String(localized: "Brightness"), systemImage: "sun.max.fill", level: level.fraction)
         }
     }
 

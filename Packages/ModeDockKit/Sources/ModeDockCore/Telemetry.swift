@@ -21,6 +21,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case screenInput = "screen.input"
     case speakerVolume = "screen.speakerVolume"
     case speakerMute = "screen.speakerMute"
+    case dimBelowMinimum = "screen.dimBelowMinimum"
 
     case profileSave = "profile.save"
     case profileApply = "profile.apply"

@@ -52,6 +52,7 @@
       "screen.input": "Switched monitor input",
       "screen.speakerVolume": "Monitor speaker volume",
       "screen.speakerMute": "Muted monitor speakers",
+      "screen.dimBelowMinimum": "Dimmed below the lowest brightness",
       "profile.save": "Saved a profile",
       "profile.apply": "Applied a profile",
       "profile.autoApply": "Automatic profile",

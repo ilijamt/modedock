@@ -2408,6 +2408,9 @@
         }
       }
     },
+    "Dim below the lowest brightness": {
+
+    },
     "Displays": {
       "localizations": {
         "ja": {
@@ -6673,6 +6676,9 @@
           }
         }
       }
+    },
+    "The slider goes on past a screen's lowest level by darkening the picture.": {
+
     },
     "The usual screenshot keys use the choice above instead of the macOS settings. Turn this off later to get the macOS ones back.": {
 

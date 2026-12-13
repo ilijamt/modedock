@@ -166,6 +166,7 @@ enum SettingsKey {
     /// "connected" or "all": which profiles the Next Profile shortcut cycles through.
     static let profileCycleScope = "profileCycleScope"
     static let brightnessKeysAllScreens = "brightnessKeysAllScreens"
+    static let dimBelowMinimum = "dimBelowMinimum"
     static let ddcWriteIntervalSteps = [10, 20, 30, 50, 75, 100, 150, 200, 300]
 
     static var all: [String] { ConfigGroup.allCases.flatMap(\.settingKeys) }

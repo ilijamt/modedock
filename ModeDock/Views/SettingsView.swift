@@ -444,6 +444,7 @@ private struct DisplaySettingsView: View {
             SettingsGap()
 
             BrightnessKeysToggle()
+            DimBelowMinimumToggle()
             LabeledContent("Monitor updates:") {
                 HStack {
                     Slider(value: intervalStep, in: 0...Double(steps.count - 1), step: 1)
@@ -572,6 +573,15 @@ private struct ShortcutSettingsView: View {
                 }
             }
         }
+    }
+}
+
+private struct DimBelowMinimumToggle: View {
+    @AppStorage(SettingsKey.dimBelowMinimum) private var enabled = false
+
+    var body: some View {
+        Toggle("Dim below the lowest brightness", isOn: $enabled)
+            .help("The slider goes on past a screen's lowest level by darkening the picture.")
     }
 }
 

@@ -78,6 +78,37 @@ struct BrightnessControllerTests {
         return (controller, system, ddc)
     }
 
+    @Test func dimsBelowHardwareMinimum() async throws {
+        let (controller, system, ddc) = await make()
+        controller.dimBelowMinimum = true
+        #expect(controller.screens[5]?.minimum == -BrightnessController.extraDimmingRange)
+        #expect(controller.screens[7]?.minimum == BrightnessController.softwareMinimum)
+
+        controller.set(-BrightnessController.extraDimmingRange, for: 5)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(await ddc.writes.last == 0)
+        #expect(abs((system.dimming[5] ?? 1) - BrightnessController.softwareMinimum) < 1e-9)
+
+        // The monitor reads 0, so the level below it is kept and dimming is applied again.
+        system.dimming = [:]
+        await controller.refresh(displays: [builtin, external, tv])
+        #expect(controller.screens[5]?.value == -BrightnessController.extraDimmingRange)
+        #expect(abs((system.dimming[5] ?? 1) - BrightnessController.softwareMinimum) < 1e-9)
+
+        controller.set(0.5, for: 5)
+        #expect(system.dimming[5] == 1)
+    }
+
+    @Test func turningOffExtraDimmingGoesBackToMinimum() async {
+        let (controller, system, _) = await make()
+        controller.dimBelowMinimum = true
+        controller.set(-0.1, for: 1)
+        #expect(system.levels[1] == 0)
+        controller.dimBelowMinimum = false
+        #expect(controller.screens[1]?.value == 0)
+        #expect(system.dimming[1] == 1)
+    }
+
     @Test func picksBackendPerScreen() async {
         let (controller, _, _) = await make()
         #expect(controller.screens[1] == .init(value: 0.62, backend: .system, autoBrightness: true))

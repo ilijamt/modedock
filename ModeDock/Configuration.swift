@@ -46,7 +46,7 @@ enum ConfigGroup: String, CaseIterable, Identifiable, Codable, CodingKeyRepresen
         case .displays:
             [
                 SettingsKey.showDDCStandby, SettingsKey.showAllModes, SettingsKey.ddcWriteInterval,
-                SettingsKey.brightnessKeysAllScreens,
+                SettingsKey.brightnessKeysAllScreens, SettingsKey.dimBelowMinimum,
             ]
         case .capture:
             [

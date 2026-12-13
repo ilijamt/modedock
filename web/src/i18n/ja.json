@@ -52,6 +52,7 @@
       "screen.input": "モニタの入力を切り替え",
       "screen.speakerVolume": "モニタのスピーカー音量",
       "screen.speakerMute": "モニタのスピーカーを消音",
+      "screen.dimBelowMinimum": "最低輝度よりさらに暗く",
       "profile.save": "プロファイルを保存",
       "profile.apply": "プロファイルを適用",
       "profile.autoApply": "プロファイルの自動適用",
