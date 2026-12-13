@@ -75,6 +75,7 @@
       "capture.screen": "画面をキャプチャ",
       "capture.allScreens": "すべてのディスプレイをキャプチャ",
       "capture.text": "画面からテキストをコピー",
+      "capture.color": "色を取得",
       "config.export": "設定を書き出した",
       "config.import": "設定を読み込んだ"
     }

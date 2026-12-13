@@ -42,7 +42,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
     case darkMode, nightShift, trueTone, dockAutoHide, desktopIcons, hiddenFiles, emptyTrash, ejectDisks
     case cleaningMode
     case screenshotArea, screenshotWindow, screenshotScreen, screenshotAllScreens, screenshotOptions
-    case copyText
+    case copyText, pickColor
 
     var id: String { rawValue }
 
@@ -55,7 +55,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
             .cleaningMode:
             .utilities
         case .screenshotArea, .screenshotWindow, .screenshotScreen, .screenshotAllScreens, .screenshotOptions,
-            .copyText:
+            .copyText, .pickColor:
             .screenshots
         }
     }
@@ -86,6 +86,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .screenshotAllScreens: String(localized: "Capture all screens")
         case .screenshotOptions: String(localized: "Save to and timer")
         case .copyText: String(localized: "Copy text")
+        case .pickColor: String(localized: "Pick color")
         }
     }
 
@@ -167,6 +168,7 @@ enum SettingsKey {
     static let screenshotHidesPanel = "screenshotHidesPanel"
     static let screenshotNoticePicture = "screenshotNoticePicture"
     static let screenshotCombineScreens = "screenshotCombineScreens"
+    static let colorFormat = "colorFormat"
     /// Seconds before a screen capture.
     static let screenshotDelay = "screenshotDelay"
     /// "connected" or "all": which profiles the Next Profile shortcut cycles through.

@@ -1980,6 +1980,9 @@
         }
       }
     },
+    "Click anywhere on screen to copy that color.": {
+
+    },
     "Click the ModeDock icon in the menu bar at the top of your screen, or press %@.": {
 
     },
@@ -2071,6 +2074,9 @@
           }
         }
       }
+    },
+    "Copied %@": {
+
     },
     "Copied the QR code": {
 
@@ -4686,6 +4692,18 @@
           }
         }
       }
+    },
+    "Pick Color": {
+
+    },
+    "Pick Color copies:": {
+
+    },
+    "Pick color": {
+
+    },
+    "Pick color:": {
+
     },
     "Pick the parts you want. The others stay out of your way.": {
 

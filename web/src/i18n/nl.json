@@ -75,6 +75,7 @@
       "capture.screen": "Scherm opgenomen",
       "capture.allScreens": "Alle schermen opgenomen",
       "capture.text": "Tekst van het scherm gekopieerd",
+      "capture.color": "Kleur gekozen",
       "config.export": "Instellingen geëxporteerd",
       "config.import": "Instellingen geïmporteerd"
     }

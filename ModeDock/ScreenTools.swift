@@ -5,41 +5,47 @@ import Vision
 
 extension KeyboardShortcuts.Name {
     static let copyText = Self("copyText")
+    static let pickColor = Self("pickColor")
 }
 
 /// Things in the Screenshots section that read the screen rather than save it.
 enum ScreenTool: String, CaseIterable, Identifiable {
-    case copyText
+    case copyText, pickColor
 
     var id: String { rawValue }
 
     var item: PanelItem {
         switch self {
         case .copyText: .copyText
+        case .pickColor: .pickColor
         }
     }
 
     var title: String {
         switch self {
         case .copyText: String(localized: "Copy Text")
+        case .pickColor: String(localized: "Pick Color")
         }
     }
 
     var systemImage: String {
         switch self {
         case .copyText: "text.viewfinder"
+        case .pickColor: "eyedropper"
         }
     }
 
     var help: String {
         switch self {
         case .copyText: String(localized: "Select an area to copy its text, or the contents of a QR code in it.")
+        case .pickColor: String(localized: "Click anywhere on screen to copy that color.")
         }
     }
 
     var shortcut: KeyboardShortcuts.Name {
         switch self {
         case .copyText: .copyText
+        case .pickColor: .pickColor
         }
     }
 
@@ -87,6 +93,22 @@ extension ScreenshotCoordinator {
     func run(_ tool: ScreenTool) {
         switch tool {
         case .copyText: copyText()
+        case .pickColor: pickColor()
+        }
+    }
+
+    func pickColor() {
+        if ScreenshotSettings.hidesPanel { closePanel() }
+        NSColorSampler().show { [hud] color in
+            guard let color = color?.usingColorSpace(.sRGB) else { return }
+            Telemetry.shared.record(.captureColor)
+            let format =
+                UserDefaults.standard.string(forKey: SettingsKey.colorFormat).flatMap(ColorFormat.init) ?? .hex
+            let text = format.text(
+                red: Double(color.redComponent), green: Double(color.greenComponent), blue: Double(color.blueComponent))
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            hud.show(String(localized: "Copied \(text)"), systemImage: "eyedropper")
         }
     }
 

@@ -75,6 +75,7 @@
       "capture.screen": "Captured a screen",
       "capture.allScreens": "Captured all screens",
       "capture.text": "Copied text from the screen",
+      "capture.color": "Picked a color",
       "config.export": "Exported settings",
       "config.import": "Imported settings"
     }

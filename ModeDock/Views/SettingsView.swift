@@ -579,6 +579,7 @@ private struct ShortcutSettingsView: View {
                     ShortcutRecorder("Capture screen:", name: .captureScreen)
                     ShortcutRecorder("Capture all screens:", name: .captureAllScreens)
                     ShortcutRecorder("Copy text:", name: .copyText)
+                    ShortcutRecorder("Pick color:", name: .pickColor)
                 }
             }
         }
@@ -991,6 +992,7 @@ private struct ScreenshotSettingsView: View {
     @AppStorage(SettingsKey.screenshotDestination) private var destination = ScreenshotSettings.folder
     @AppStorage(SettingsKey.screenshotFolder) private var folder = ""
     @AppStorage(SettingsKey.screenshotFormat) private var format = ScreenshotFormat.png.rawValue
+    @AppStorage(SettingsKey.colorFormat) private var colorFormat = ColorFormat.hex.rawValue
     @AppStorage(SettingsKey.screenshotPointer) private var includePointer = false
     @AppStorage(SettingsKey.screenshotPointerEverywhere) private var pointerEverywhere = false
     @AppStorage(SettingsKey.screenshotShadow) private var windowShadow = true
@@ -1085,6 +1087,13 @@ private struct ScreenshotSettingsView: View {
             }
             .fixedSize()
             .help("One image lays the screens out as arranged in Displays settings.")
+
+            SettingsGap()
+
+            Picker("Pick Color copies:", selection: $colorFormat) {
+                ForEach(ColorFormat.allCases) { Text(verbatim: $0.title).tag($0.rawValue) }
+            }
+            .fixedSize()
         }
     }
 
