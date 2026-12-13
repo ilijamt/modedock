@@ -349,7 +349,10 @@ final class NativeMenu {
                 switch power.keepAwake?.endsAt {
                 case .some(let endsAt):
                     String(localized: "On until \(endsAt.formatted(date: .omitted, time: .shortened))")
-                case .none: power.isKeepingAwake ? String(localized: "On until turned off") : String(localized: "Off")
+                case .none:
+                    power.keepAwake?.automatic == true
+                        ? KeepAwakeTriggerMonitor.activeReason ?? String(localized: "On automatically")
+                        : power.isKeepingAwake ? String(localized: "On until turned off") : String(localized: "Off")
                 }
         }
         let durations = NSMenu()
@@ -384,6 +387,12 @@ final class NativeMenu {
             }
             lidClosed.state = KeepAwakeSettings.lidClosed ? .on : .off
             durations.addItem(lidClosed)
+        }
+        durations.addItem(.sectionHeader(title: String(localized: "Automatically")))
+        for choice in KeepAwakeTriggerMonitor.choices() {
+            let item = ActionItem(choice.title, action: choice.toggle)
+            item.state = choice.isOn ? .on : .off
+            durations.addItem(item)
         }
         keepAwake.submenu = durations
         return keepAwake

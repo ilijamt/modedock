@@ -69,17 +69,81 @@ final class KeepAwakeTriggerMonitor {
             applies, keepScreensOn: KeepAwakeSettings.keepScreensOn, lidClosed: KeepAwakeSettings.lidClosed)
     }
 
-    private static var isOnPower: Bool {
+    fileprivate static var isOnPower: Bool {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue() else { return false }
         return IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() as String? == kIOPMACPowerKey
     }
 
-    private static var externalDisplays: Int {
+    fileprivate static var externalDisplays: Int {
         var count: UInt32 = 0
         guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return 0 }
         var displays = [CGDirectDisplayID](repeating: 0, count: Int(count))
         guard CGGetActiveDisplayList(count, &displays, &count) == .success else { return 0 }
         return displays.prefix(Int(count)).filter { CGDisplayIsBuiltin($0) == 0 }.count
+    }
+}
+
+/// One line of the "Automatically" part of the Keep Awake menus.
+struct KeepAwakeTriggerChoice: Identifiable {
+    let id: String
+    let title: String
+    let isOn: Bool
+    let toggle: @MainActor () -> Void
+}
+
+extension KeepAwakeTriggerMonitor {
+    /// The power and display triggers, the chosen apps, and the app in front if it isn't one of them.
+    static func choices() -> [KeepAwakeTriggerChoice] {
+        let defaults = UserDefaults.standard
+        var choices: [KeepAwakeTriggerChoice] = []
+        if LidSleepHelper.hasLid {
+            for (key, title) in [
+                (SettingsKey.keepAwakeOnPower, String(localized: "On the Power Adapter")),
+                (SettingsKey.keepAwakeExternalDisplay, String(localized: "With an External Display")),
+            ] {
+                let isOn = defaults.bool(forKey: key)
+                choices.append(.init(id: key, title: title, isOn: isOn) { defaults.set(!isOn, forKey: key) })
+            }
+        }
+        let apps = Self.apps
+        for bundleID in apps {
+            choices.append(
+                .init(id: bundleID, title: String(localized: "While \(appName(bundleID)) Runs"), isOn: true) {
+                    Self.apps.removeAll { $0 == bundleID }
+                })
+        }
+        if let front = QuitApps.frontApp, front.activationPolicy == .regular, let bundleID = front.bundleIdentifier,
+            !apps.contains(bundleID)
+        {
+            choices.append(
+                .init(id: bundleID, title: String(localized: "While \(appName(bundleID)) Runs"), isOn: false) {
+                    Self.apps.append(bundleID)
+                })
+        }
+        return choices
+    }
+
+    /// What's keeping the Mac awake right now, for the status line.
+    static var activeReason: String? {
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        if let app = apps.first(where: running.contains) {
+            return String(localized: "On while \(appName(app)) runs")
+        }
+        let triggers = Self.triggers
+        if triggers.onPower, isOnPower { return String(localized: "On while on power") }
+        if triggers.externalDisplay, externalDisplays > 0 {
+            return String(localized: "On with an external display")
+        }
+        return nil
+    }
+
+    static func appURL(_ bundleID: String) -> URL? {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+    }
+
+    static func appName(_ bundleID: String) -> String {
+        appURL(bundleID).map { FileManager.default.displayName(atPath: $0.path).replacing(/\.app$/, with: "") }
+            ?? bundleID
     }
 }
 
@@ -101,7 +165,7 @@ struct KeepAwakeTriggerSettings: View {
                 ForEach(apps, id: \.self) { bundleID in
                     HStack(spacing: 6) {
                         Image(nsImage: Self.icon(bundleID)).resizable().frame(width: 16, height: 16)
-                        Text(verbatim: Self.name(bundleID))
+                        Text(verbatim: KeepAwakeTriggerMonitor.appName(bundleID))
                         Spacer()
                         Button {
                             KeepAwakeTriggerMonitor.apps.removeAll { $0 == bundleID }
@@ -134,16 +198,8 @@ struct KeepAwakeTriggerSettings: View {
         KeepAwakeTriggerMonitor.apps = apps + added.filter { !apps.contains($0) }
     }
 
-    private static func url(_ bundleID: String) -> URL? {
-        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
-    }
-
-    private static func name(_ bundleID: String) -> String {
-        url(bundleID).map { FileManager.default.displayName(atPath: $0.path).replacing(/\.app$/, with: "") } ?? bundleID
-    }
-
     private static func icon(_ bundleID: String) -> NSImage {
-        url(bundleID).map { NSWorkspace.shared.icon(forFile: $0.path) }
+        KeepAwakeTriggerMonitor.appURL(bundleID).map { NSWorkspace.shared.icon(forFile: $0.path) }
             ?? NSWorkspace.shared.icon(for: .application)
     }
 }

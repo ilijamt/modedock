@@ -213,6 +213,12 @@ private struct KeepAwakeMenu: View {
                 }
             }
             Button(customTitle, action: onCustom)
+            Divider()
+            Section("Automatically") {
+                ForEach(KeepAwakeTriggerMonitor.choices()) { choice in
+                    Button(choice.isOn ? "✓ \(choice.title)" : choice.title, action: choice.toggle)
+                }
+            }
             if power.isKeepingAwake {
                 Divider()
                 Button("Turn Off") { power.stopKeepAwake() }
@@ -242,7 +248,7 @@ private struct KeepAwakeMenu: View {
             if let endsAt = keepAwake.endsAt {
                 Text("\(Text(timerInterval: Date.now...max(endsAt, .now), countsDown: true).monospacedDigit()) left")
             } else if keepAwake.automatic {
-                Text("On automatically")
+                Text(verbatim: KeepAwakeTriggerMonitor.activeReason ?? String(localized: "On automatically"))
             } else {
                 Text("Until turned off")
             }
@@ -368,6 +374,25 @@ struct RowsPowerSection: View {
                 .labelsHidden()
             }
         }
+        Divider()
+        Row {
+            Text("Automatically")
+            Spacer()
+            Menu {
+                ForEach(KeepAwakeTriggerMonitor.choices()) { choice in
+                    Button(choice.isOn ? "✓ \(choice.title)" : choice.title, action: choice.toggle)
+                }
+            } label: {
+                Text(verbatim: automaticSummary)
+            }
+            .fixedSize()
+        }
+    }
+
+    private var automaticSummary: String {
+        if power.keepAwake?.automatic == true, let reason = KeepAwakeTriggerMonitor.activeReason { return reason }
+        let count = KeepAwakeTriggerMonitor.choices().filter(\.isOn).count
+        return count == 0 ? String(localized: "Never") : String(localized: "\(count) set")
     }
 
     private static let customTag = -1
