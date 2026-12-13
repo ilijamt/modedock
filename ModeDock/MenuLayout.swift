@@ -42,6 +42,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
     case darkMode, nightShift, trueTone, dockAutoHide, desktopIcons, hiddenFiles, emptyTrash, ejectDisks
     case cleaningMode
     case screenshotArea, screenshotWindow, screenshotScreen, screenshotAllScreens, screenshotOptions
+    case copyText
 
     var id: String { rawValue }
 
@@ -53,7 +54,8 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .darkMode, .nightShift, .trueTone, .dockAutoHide, .desktopIcons, .hiddenFiles, .emptyTrash, .ejectDisks,
             .cleaningMode:
             .utilities
-        case .screenshotArea, .screenshotWindow, .screenshotScreen, .screenshotAllScreens, .screenshotOptions:
+        case .screenshotArea, .screenshotWindow, .screenshotScreen, .screenshotAllScreens, .screenshotOptions,
+            .copyText:
             .screenshots
         }
     }
@@ -83,6 +85,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .screenshotScreen: String(localized: "Capture screen")
         case .screenshotAllScreens: String(localized: "Capture all screens")
         case .screenshotOptions: String(localized: "Save to and timer")
+        case .copyText: String(localized: "Copy text")
         }
     }
 

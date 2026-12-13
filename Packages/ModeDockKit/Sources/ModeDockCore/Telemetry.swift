@@ -47,6 +47,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case captureWindow = "capture.window"
     case captureScreen = "capture.screen"
     case captureAllScreens = "capture.allScreens"
+    case captureText = "capture.text"
 
     case brightnessKeys = "screen.brightnessKeys"
 

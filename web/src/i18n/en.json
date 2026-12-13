@@ -74,6 +74,7 @@
       "capture.window": "Captured a window",
       "capture.screen": "Captured a screen",
       "capture.allScreens": "Captured all screens",
+      "capture.text": "Copied text from the screen",
       "config.export": "Exported settings",
       "config.import": "Imported settings"
     }

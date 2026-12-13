@@ -32,6 +32,16 @@ struct ScreenshotsSection: View {
                     .disabled(!screenshots.canCapture)
                     .tip(verbatim: mode.help)
                 }
+                ForEach(screenshots.visibleTools(hidden: PanelItem.hidden(in: hiddenItems))) { tool in
+                    let shortcut = tool.shortcut.shortcutText
+                    ActionTile(
+                        title: tool.title, systemImage: tool.systemImage,
+                        detail: shortcut ?? String(localized: "Not set"),
+                        detailIsPlaceholder: shortcut == nil
+                    ) { screenshots.run(tool) }
+                    .disabled(!screenshots.canUse(tool))
+                    .tip(verbatim: tool.help)
+                }
             }
             if !PanelItem.hidden(in: hiddenItems).contains(.screenshotOptions) {
                 ScreenshotOptionsStrip()
@@ -74,6 +84,31 @@ struct RowsScreenshotsSection: View {
                         .buttonStyle(.plain)
                         .disabled(!screenshots.canCapture)
                         .tip(verbatim: mode.help)
+                    }
+                }
+            }
+            let tools = screenshots.visibleTools(hidden: PanelItem.hidden(in: hiddenItems))
+            if !tools.isEmpty {
+                RowGroup {
+                    ForEach(Array(tools.enumerated()), id: \.element) { index, tool in
+                        if index > 0 { Divider() }
+                        Button {
+                            screenshots.run(tool)
+                        } label: {
+                            Row {
+                                Text(tool.title)
+                                Spacer()
+                                if let shortcut = tool.shortcut.shortcutText {
+                                    Text(verbatim: shortcut).foregroundStyle(.secondary)
+                                } else {
+                                    Text("Not set").foregroundStyle(.tertiary)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!screenshots.canUse(tool))
+                        .tip(verbatim: tool.help)
                     }
                 }
             }

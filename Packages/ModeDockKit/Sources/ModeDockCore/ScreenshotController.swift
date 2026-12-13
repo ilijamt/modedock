@@ -220,6 +220,18 @@ public final class ScreenshotController {
         return saved.isEmpty ? .copied : .saved(saved)
     }
 
+    /// Lets the user pick an area and returns it as a temporary PNG for the caller to read and remove,
+    /// or nil when cancelled or not allowed.
+    public func captureAreaToRead() async -> URL? {
+        refreshPermission()
+        guard hasPermission, !isCapturing else { return nil }
+        isCapturing = true
+        defer { isCapturing = false }
+        let file = system.temporaryFolder().appendingPathComponent("ModeDock-text-\(UUID().uuidString).png")
+        _ = try? await system.capture(arguments: ["-i", "-s", "-x", "-t", "png", file.path])
+        return system.fileExists(file) ? file : nil
+    }
+
     /// `bounds` are in the global display space, whose origin is the main screen's top left; the
     /// canvas origin is the bottom left.
     public static func arrangement(of bounds: [CGRect], scale: CGFloat) -> (size: CGSize, frames: [CGRect]) {

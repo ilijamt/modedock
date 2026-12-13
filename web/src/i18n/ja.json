@@ -74,6 +74,7 @@
       "capture.window": "ウインドウをキャプチャ",
       "capture.screen": "画面をキャプチャ",
       "capture.allScreens": "すべてのディスプレイをキャプチャ",
+      "capture.text": "画面からテキストをコピー",
       "config.export": "設定を書き出した",
       "config.import": "設定を読み込んだ"
     }

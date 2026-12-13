@@ -192,6 +192,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.screenshots.take(mode)
             }
         }
+        for tool in ScreenTool.allCases {
+            KeyboardShortcuts.onKeyUp(for: tool.shortcut) { [weak self] in
+                Telemetry.shared.recordShortcut(tool.shortcut.rawValue)
+                self?.screenshots.run(tool)
+            }
+        }
         KeyboardShortcuts.onKeyUp(for: .turnAllScreensOn) { [weak self] in
             guard let self else { return }
             Telemetry.shared.recordShortcut(KeyboardShortcuts.Name.turnAllScreensOn.rawValue)

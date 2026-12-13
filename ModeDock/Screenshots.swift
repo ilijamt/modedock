@@ -146,12 +146,17 @@ final class ScreenshotCoordinator {
     let controller: ScreenshotController
     var closePanel: () -> Void = {}
     private let notice = ScreenshotNoticeWindow()
+    let hud = ShortcutHUD()
 
     private let pointerStamp = PointerStamp()
 
     init(controller: ScreenshotController) {
         self.controller = controller
         controller.processCaptures = { [pointerStamp] mode, files in pointerStamp.apply(mode, files) }
+    }
+
+    func showPermissionNotice() {
+        notice.show(.permission, controller: controller)
     }
 
     func take(_ mode: ScreenshotMode) {

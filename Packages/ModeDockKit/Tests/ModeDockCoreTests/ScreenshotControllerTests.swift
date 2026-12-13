@@ -68,6 +68,19 @@ struct ScreenshotControllerTests {
         ScreenshotOptions(destination: destination ?? .folder(folder))
     }
 
+    @Test func capturesAreaToRead() async throws {
+        let system = FakeScreenshotSystem()
+        let controller = ScreenshotController(system: system)
+        let file = try #require(await controller.captureAreaToRead())
+        #expect(file.path.hasPrefix("/tmp/modedock/"))
+        #expect(system.runs.last?.prefix(5) == ["-i", "-s", "-x", "-t", "png"])
+
+        system.behaviour = .cancel
+        #expect(await controller.captureAreaToRead() == nil)
+        system.permission = false
+        #expect(await controller.captureAreaToRead() == nil)
+    }
+
     @Test func buildsArgumentsForEachMode() {
         let file = [URL(fileURLWithPath: "/tmp/a.png")]
         let defaults = options()
@@ -282,7 +295,8 @@ struct MacScreenshotSystemTests {
         let output = folder.appendingPathComponent("combined.png")
         #expect(
             MacScreenshotSystem().combineImages(
-                [pdf], arrangedIn: [CGRect(x: 0, y: 0, width: 100, height: 50)], into: output, format: .png, hdr: false))
+                [pdf], arrangedIn: [CGRect(x: 0, y: 0, width: 100, height: 50)], into: output, format: .png, hdr: false)
+        )
         let source = try #require(CGImageSourceCreateWithURL(output as CFURL, nil))
         #expect(CGImageSourceCreateImageAtIndex(source, 0, nil)?.width == 200)
     }

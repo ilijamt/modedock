@@ -257,6 +257,14 @@ final class NativeMenu {
             if let shortcut = mode.shortcut { item.setShortcut(KeyboardShortcuts.getShortcut(for: shortcut)) }
             menu.addItem(item)
         }
+        for tool in screenshots.visibleTools(hidden: hidden) {
+            let item = ActionItem(tool.title) { [screenshots] in screenshots.run(tool) }
+            item.image = NSImage(systemSymbolName: tool.systemImage, accessibilityDescription: nil)
+            item.toolTip = tool.help
+            item.isEnabled = screenshots.canUse(tool)
+            item.setShortcut(KeyboardShortcuts.getShortcut(for: tool.shortcut))
+            menu.addItem(item)
+        }
         addError(controller.lastError, to: menu)
     }
 

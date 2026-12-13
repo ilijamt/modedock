@@ -2072,6 +2072,15 @@
         }
       }
     },
+    "Copied the QR code": {
+
+    },
+    "Copied the text": {
+
+    },
+    "Copied: %@": {
+
+    },
     "Copy Diagnostics": {
       "localizations": {
         "ja": {
@@ -2104,6 +2113,9 @@
         }
       }
     },
+    "Copy Text": {
+
+    },
     "Copy screen and macOS details for a bug report.": {
       "localizations": {
         "ja": {
@@ -2119,6 +2131,12 @@
           }
         }
       }
+    },
+    "Copy text": {
+
+    },
+    "Copy text:": {
+
     },
     "Copy the image to the clipboard. You can use both.": {
       "localizations": {
@@ -4283,6 +4301,9 @@
         }
       }
     },
+    "No text found": {
+
+    },
     "Not Now": {
 
     },
@@ -5806,6 +5827,9 @@
           }
         }
       }
+    },
+    "Select an area to copy its text, or the contents of a QR code in it.": {
+
     },
     "Set Up…": {
 

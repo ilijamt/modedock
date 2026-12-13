@@ -578,6 +578,7 @@ private struct ShortcutSettingsView: View {
                     ShortcutRecorder("Capture window:", name: .captureWindow)
                     ShortcutRecorder("Capture screen:", name: .captureScreen)
                     ShortcutRecorder("Capture all screens:", name: .captureAllScreens)
+                    ShortcutRecorder("Copy text:", name: .copyText)
                 }
             }
         }

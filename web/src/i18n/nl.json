@@ -74,6 +74,7 @@
       "capture.window": "Venster opgenomen",
       "capture.screen": "Scherm opgenomen",
       "capture.allScreens": "Alle schermen opgenomen",
+      "capture.text": "Tekst van het scherm gekopieerd",
       "config.export": "Instellingen geëxporteerd",
       "config.import": "Instellingen geïmporteerd"
     }
