@@ -17,6 +17,7 @@ extension KeyboardShortcuts.Name {
     static let toggleTrueTone = Self("toggleTrueTone")
     static let toggleDesktopIcons = Self("toggleDesktopIcons")
     static let ejectAllDisks = Self("ejectAllDisks")
+    static let cleaningMode = Self("cleaningMode")
 }
 
 extension AppLog {
@@ -74,6 +75,7 @@ final class ShortcutActions {
             }
         }
         onKeyUp(.ejectAllDisks) { [weak self] in self?.ejectAll() }
+        onKeyUp(.cleaningMode) { CleaningMode.shared.start() }
     }
 
     /// Global shortcuts, counted (anonymously, when allowed) as source.shortcut, by name.

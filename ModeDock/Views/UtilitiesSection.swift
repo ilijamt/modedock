@@ -88,6 +88,12 @@ struct UtilitiesSection: View {
                     .disabled(utilities.state.ejectableVolumes == 0 || utilities.isEjecting)
                     .tip("Eject every external disk and disk image.")
                 }
+                if !hidden.contains(.cleaningMode) {
+                    ActionTile(title: String(localized: "Cleaning Mode"), systemImage: "bubbles.and.sparkles") {
+                        CleaningMode.shared.start()
+                    }
+                    .tip("Black out the screens and turn off the keyboard while you clean them.")
+                }
             }
 
             if confirmingTrash {
@@ -164,6 +170,16 @@ struct RowsUtilitiesSection: View {
                             Spacer()
                         }
                     }
+                }
+            }
+
+            if !hidden.contains(.cleaningMode) {
+                RowGroup {
+                    Row {
+                        Button("Cleaning Mode") { CleaningMode.shared.start() }.buttonStyle(.plain)
+                        Spacer()
+                    }
+                    .tip("Black out the screens and turn off the keyboard while you clean them.")
                 }
             }
 

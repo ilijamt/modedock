@@ -69,6 +69,7 @@
       "utility.hiddenFiles": "隠しファイル",
       "utility.emptyTrash": "ゴミ箱を空にした",
       "utility.eject": "ディスクを取り出した",
+      "utility.cleaningMode": "クリーニングモード",
       "capture.area": "範囲をキャプチャ",
       "capture.window": "ウインドウをキャプチャ",
       "capture.screen": "画面をキャプチャ",

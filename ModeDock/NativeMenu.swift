@@ -216,6 +216,11 @@ final class NativeMenu {
             eject.isEnabled = utilities.state.ejectableVolumes > 0 && !utilities.isEjecting
             menu.addItem(eject)
         }
+        if !hidden.contains(.cleaningMode) {
+            let cleaning = ActionItem(String(localized: "Cleaning Mode")) { CleaningMode.shared.start() }
+            cleaning.image = NSImage(systemSymbolName: "bubbles.and.sparkles", accessibilityDescription: nil)
+            menu.addItem(cleaning)
+        }
         addError(utilities.lastError, to: menu)
     }
 

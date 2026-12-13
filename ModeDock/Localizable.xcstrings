@@ -1230,6 +1230,9 @@
         }
       }
     },
+    "Black out the screens and turn off the keyboard while you clean them.": {
+
+    },
     "Both": {
 
     },
@@ -1938,6 +1941,12 @@
           }
         }
       }
+    },
+    "Cleaning Mode": {
+
+    },
+    "Cleaning Mode:": {
+
     },
     "Clear": {
       "localizations": {
@@ -2795,6 +2804,9 @@
         }
       }
     },
+    "Ends by itself after 5 minutes.": {
+
+    },
     "Every setting and shortcut goes back to its default. Profiles are kept.": {
       "localizations": {
         "ja": {
@@ -3112,6 +3124,9 @@
           }
         }
       }
+    },
+    "Hold to Finish": {
+
     },
     "How often brightness is sent to external monitors while dragging. Pick whatever looks smoothest.": {
       "localizations": {
@@ -6632,7 +6647,11 @@
         }
       }
     },
+    "The brightness keys need this to change every screen, and Cleaning Mode to turn off the keyboard.": {
+
+    },
     "The brightness keys need this to change every screen.": {
+      "extractionState": "stale",
       "localizations": {
         "ja": {
           "stringUnit": {
@@ -6649,6 +6668,12 @@
       }
     },
     "The brightness keys on your keyboard also dim external monitors.": {
+
+    },
+    "The keyboard is off. Hold the button below to finish.": {
+
+    },
+    "The keyboard still works: allow ModeDock under Accessibility to turn it off.": {
 
     },
     "The macOS shortcuts for these keys are off.": {

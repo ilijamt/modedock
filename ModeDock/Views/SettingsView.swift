@@ -104,7 +104,9 @@ private struct GeneralSettingsView: View {
                     isOn: Binding(get: { lidClosed }, set: { KeepAwakeSettings.setLidClosed($0, power: power) })
                 )
                 .help("Keeps the Mac running with the lid closed during Keep Awake, without an external display.")
-                SettingsNote("Asks once for approval in Login Items. The lid works as usual again when Keep Awake ends, ModeDock quits or the battery drops to 10%.")
+                SettingsNote(
+                    "Asks once for approval in Login Items. The lid works as usual again when Keep Awake ends, ModeDock quits or the battery drops to 10%."
+                )
             }
 
             SettingsGap()
@@ -178,7 +180,8 @@ private struct PermissionsSettingsView: View {
                     }
                 }
             }
-            SettingsNote("The brightness keys need this to change every screen.")
+            SettingsNote(
+                "The brightness keys need this to change every screen, and Cleaning Mode to turn off the keyboard.")
 
             SettingsGap()
 
@@ -565,6 +568,7 @@ private struct ShortcutSettingsView: View {
                     ShortcutRecorder("True Tone on or off:", name: .toggleTrueTone)
                     ShortcutRecorder("Desktop icons on or off:", name: .toggleDesktopIcons)
                     ShortcutRecorder("Eject all disks:", name: .ejectAllDisks)
+                    ShortcutRecorder("Cleaning Mode:", name: .cleaningMode)
                 }
             case .capture:
                 SettingsPage {

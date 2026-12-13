@@ -41,6 +41,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case hiddenFiles = "utility.hiddenFiles"
     case emptyTrash = "utility.emptyTrash"
     case ejectDisks = "utility.eject"
+    case cleaningMode = "utility.cleaningMode"
 
     case captureArea = "capture.area"
     case captureWindow = "capture.window"

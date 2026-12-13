@@ -40,6 +40,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
     case saveProfile
     case keepAwake, battery, sleepMac, lock
     case darkMode, nightShift, trueTone, dockAutoHide, desktopIcons, hiddenFiles, emptyTrash, ejectDisks
+    case cleaningMode
     case screenshotArea, screenshotWindow, screenshotScreen, screenshotAllScreens, screenshotOptions
 
     var id: String { rawValue }
@@ -49,7 +50,8 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .brightness, .sleepScreens, .mirror, .allOn: .screens
         case .saveProfile: .profiles
         case .keepAwake, .battery, .sleepMac, .lock: .power
-        case .darkMode, .nightShift, .trueTone, .dockAutoHide, .desktopIcons, .hiddenFiles, .emptyTrash, .ejectDisks:
+        case .darkMode, .nightShift, .trueTone, .dockAutoHide, .desktopIcons, .hiddenFiles, .emptyTrash, .ejectDisks,
+            .cleaningMode:
             .utilities
         case .screenshotArea, .screenshotWindow, .screenshotScreen, .screenshotAllScreens, .screenshotOptions:
             .screenshots
@@ -75,6 +77,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .hiddenFiles: String(localized: "Hidden files")
         case .emptyTrash: String(localized: "Empty Trash")
         case .ejectDisks: String(localized: "Eject all disks")
+        case .cleaningMode: String(localized: "Cleaning Mode")
         case .screenshotArea: String(localized: "Capture area")
         case .screenshotWindow: String(localized: "Capture window")
         case .screenshotScreen: String(localized: "Capture screen")

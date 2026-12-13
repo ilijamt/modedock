@@ -69,6 +69,7 @@
       "utility.hiddenFiles": "Hidden files",
       "utility.emptyTrash": "Emptied the Trash",
       "utility.eject": "Ejected disks",
+      "utility.cleaningMode": "Cleaning Mode",
       "capture.area": "Captured an area",
       "capture.window": "Captured a window",
       "capture.screen": "Captured a screen",
