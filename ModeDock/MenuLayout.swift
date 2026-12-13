@@ -40,7 +40,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
     case saveProfile
     case keepAwake, battery, sleepMac, lock
     case darkMode, nightShift, trueTone, dockAutoHide, desktopIcons, hiddenFiles, emptyTrash, ejectDisks
-    case cleaningMode, quitApps
+    case cleaningMode, quitApps, bluetoothSleep
     case screenshotArea, screenshotWindow, screenshotScreen, screenshotAllScreens, screenshotOptions
     case copyText, pickColor
 
@@ -52,7 +52,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .saveProfile: .profiles
         case .keepAwake, .battery, .sleepMac, .lock: .power
         case .darkMode, .nightShift, .trueTone, .dockAutoHide, .desktopIcons, .hiddenFiles, .emptyTrash, .ejectDisks,
-            .cleaningMode, .quitApps:
+            .cleaningMode, .quitApps, .bluetoothSleep:
             .utilities
         case .screenshotArea, .screenshotWindow, .screenshotScreen, .screenshotAllScreens, .screenshotOptions,
             .copyText, .pickColor:
@@ -81,6 +81,7 @@ enum PanelItem: String, CaseIterable, Identifiable {
         case .ejectDisks: String(localized: "Eject all disks")
         case .cleaningMode: String(localized: "Cleaning Mode")
         case .quitApps: String(localized: "Quit apps")
+        case .bluetoothSleep: String(localized: "Bluetooth off in sleep")
         case .screenshotArea: String(localized: "Capture area")
         case .screenshotWindow: String(localized: "Capture window")
         case .screenshotScreen: String(localized: "Capture screen")

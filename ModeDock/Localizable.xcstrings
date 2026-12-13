@@ -1245,6 +1245,9 @@
     "Bluetooth comes back on at wake, if it was on before.": {
 
     },
+    "Bluetooth off in sleep": {
+
+    },
     "Both": {
 
     },
@@ -7012,6 +7015,9 @@
       }
     },
     "Turn Bluetooth off while the Mac sleeps": {
+
+    },
+    "Turn Bluetooth off while the Mac sleeps, and back on at wake if it was on.": {
 
     },
     "Turn Off": {

@@ -33,6 +33,14 @@ struct UtilityToggle: Identifiable {
                 set: utilities.setDesktopIcons),
             UtilityToggle(
                 item: .hiddenFiles, systemImage: "eye", isOn: state.hiddenFiles, set: utilities.setHiddenFiles),
+            UtilityToggle(
+                item: .bluetoothSleep, systemImage: "antenna.radiowaves.left.and.right.slash",
+                isOn: UserDefaults.standard.bool(forKey: SettingsKey.bluetoothOffDuringSleep),
+                set: { on in
+                    UserDefaults.standard.set(on, forKey: SettingsKey.bluetoothOffDuringSleep)
+                    // Reading it once asks for Bluetooth access now rather than at the next sleep.
+                    if on { _ = SystemBluetoothPower().isOn() }
+                }),
         ]
         return all.compactMap { $0 }.filter { !hidden.contains($0.item) }
     }
@@ -45,6 +53,8 @@ struct UtilityToggle: Identifiable {
         case .dockAutoHide: String(localized: "Hide the Dock until the pointer reaches it.")
         case .desktopIcons: String(localized: "Show desktop files. Finder restarts to apply this.")
         case .hiddenFiles: String(localized: "Show hidden files. Finder restarts to apply this.")
+        case .bluetoothSleep:
+            String(localized: "Turn Bluetooth off while the Mac sleeps, and back on at wake if it was on.")
         default: ""
         }
     }
@@ -64,6 +74,8 @@ struct UtilitiesSection: View {
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     @State private var confirmingTrash = false
     @State private var confirmingQuit = false
+    /// Read here so the Bluetooth tile updates when it changes.
+    @AppStorage(SettingsKey.bluetoothOffDuringSleep) private var bluetoothOffDuringSleep = false
 
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
@@ -142,6 +154,8 @@ struct RowsUtilitiesSection: View {
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     @State private var confirmingTrash = false
     @State private var confirmingQuit = false
+    /// Read here so the Bluetooth tile updates when it changes.
+    @AppStorage(SettingsKey.bluetoothOffDuringSleep) private var bluetoothOffDuringSleep = false
 
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
