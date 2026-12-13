@@ -83,6 +83,7 @@ private struct ScreenRows: View {
     let modes: DisplayModeController
     let brightness: BrightnessController
     @Environment(MonitorInputController.self) private var inputs
+    @Environment(MonitorAudioController.self) private var audio
     @State private var confirmingInput: UInt8?
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
 
@@ -161,6 +162,14 @@ private struct ScreenRows: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.bottom, 8)
+                }
+            }
+
+            if let speakers = audio.screens[screen.id] {
+                Divider()
+                Row {
+                    Text("Speakers")
+                    SpeakerSlider(display: screen.id, speakers: speakers)
                 }
             }
 

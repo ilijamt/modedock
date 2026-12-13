@@ -19,6 +19,8 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case screensSleep = "screen.sleep"
     case screensAllOn = "screen.allOn"
     case screenInput = "screen.input"
+    case speakerVolume = "screen.speakerVolume"
+    case speakerMute = "screen.speakerMute"
 
     case profileSave = "profile.save"
     case profileApply = "profile.apply"
@@ -61,6 +63,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case errorResolution = "error.resolution"
     case errorBrightness = "error.brightness"
     case errorInput = "error.input"
+    case errorSpeakers = "error.speakers"
     case errorCapture = "error.capture"
     case errorUtility = "error.utility"
     case errorProfile = "error.profile"

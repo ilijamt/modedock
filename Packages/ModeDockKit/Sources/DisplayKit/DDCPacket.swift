@@ -7,6 +7,9 @@ public enum DDCPacket {
         public static let brightness: UInt8 = 0x10
         public static let powerMode: UInt8 = 0xD6
         public static let inputSource: UInt8 = 0x60
+        public static let audioVolume: UInt8 = 0x62
+        /// 1 is muted, 2 is not.
+        public static let audioMute: UInt8 = 0x8D
     }
 
     public enum PowerMode {

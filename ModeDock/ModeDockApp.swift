@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let power = PowerController()
     private let utilities = UtilitiesController()
     private lazy var inputs = MonitorInputController(ddc: ddc)
+    private lazy var audio = MonitorAudioController(ddc: ddc)
     private lazy var profiles: ProfileController = {
         let profiles = ProfileController(screens: screens, modes: modes, brightness: brightness)
         profiles.utilities = utilities
@@ -129,7 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menuBar = MenuBarController(
             screens: screens, modes: modes, brightness: brightness, power: power, utilities: utilities, inputs: inputs,
-            profiles: profiles, screenshots: screenshots,
+            audio: audio, profiles: profiles, screenshots: screenshots,
             onShow: { [weak self] in
                 Telemetry.shared.record(.panelOpen)
                 self?.refreshBrightness()
@@ -154,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await self.screens.displaysChanged()
                 await self.brightness.refresh(displays: self.screens.screens.map(\.display))
                 await self.inputs.refresh(displays: self.screens.screens.map(\.display))
+                await self.audio.refresh(displays: self.screens.screens.map(\.display))
                 await self.profiles.autoApplyIfNeeded()
             }
         }
@@ -212,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let displays = screens.screens.map(\.display)
             await brightness.refresh(displays: displays)
             await inputs.refresh(displays: displays)
+            await audio.refresh(displays: displays)
         }
     }
 

@@ -4064,6 +4064,12 @@
         }
       }
     },
+    "Mute": {
+
+    },
+    "Mute the monitor's speakers": {
+
+    },
     "Name:": {
       "localizations": {
         "ja": {
@@ -6311,6 +6317,12 @@
         }
       }
     },
+    "Speaker volume": {
+
+    },
+    "Speakers": {
+
+    },
     "Standard (SDR)": {
       "localizations": {
         "ja": {
@@ -7073,6 +7085,9 @@
           }
         }
       }
+    },
+    "Unmute the monitor's speakers": {
+
     },
     "Until": {
       "localizations": {

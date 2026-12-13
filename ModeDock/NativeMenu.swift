@@ -11,6 +11,7 @@ final class NativeMenu {
     private let power: PowerController
     private let utilities: UtilitiesController
     private let inputs: MonitorInputController
+    private let audio: MonitorAudioController
     private let profiles: ProfileController
     private let screenshots: ScreenshotCoordinator
     private let onOpenSettings: () -> Void
@@ -18,6 +19,7 @@ final class NativeMenu {
     init(
         screens: ScreenController, modes: DisplayModeController, brightness: BrightnessController,
         power: PowerController, utilities: UtilitiesController, inputs: MonitorInputController,
+        audio: MonitorAudioController,
         profiles: ProfileController, screenshots: ScreenshotCoordinator, onOpenSettings: @escaping () -> Void
     ) {
         self.screens = screens
@@ -26,6 +28,7 @@ final class NativeMenu {
         self.power = power
         self.utilities = utilities
         self.inputs = inputs
+        self.audio = audio
         self.profiles = profiles
         self.screenshots = screenshots
         self.onOpenSettings = onOpenSettings
@@ -150,6 +153,31 @@ final class NativeMenu {
             choice.state = input == available.current ? .on : .off
             choice.toolTip = String(format: String(localized: "Input source 0x%02X"), input)
             menu.addItem(choice)
+        }
+        item.submenu = menu
+        return item
+    }
+
+    private func speakerItem(_ speakers: MonitorAudioController.Speakers, screen: ScreenController.Screen) -> NSMenuItem
+    {
+        let item = NSMenuItem(title: String(localized: "Speakers"), action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        if let muted = speakers.muted {
+            let mute = ActionItem(String(localized: "Mute")) { [audio] in
+                Task { await audio.setMuted(!muted, for: screen.id) }
+            }
+            mute.state = muted ? .on : .off
+            menu.addItem(mute)
+            menu.addItem(.separator())
+        }
+        let current = Int((speakers.volume * 100).rounded())
+        for percent in stride(from: 0, through: 100, by: 10) {
+            let level = ActionItem(percent.formatted(.percent)) { [audio] in
+                Telemetry.shared.record(.speakerVolume)
+                Task { await audio.setVolume(Double(percent) / 100, for: screen.id) }
+            }
+            level.state = abs(percent - current) < 5 ? .on : .off
+            menu.addItem(level)
         }
         item.submenu = menu
         return item
@@ -414,6 +442,9 @@ final class NativeMenu {
             }
             if let available = inputs.screens[screen.id] {
                 submenu.addItem(inputItem(available, screen: screen))
+            }
+            if let speakers = audio.screens[screen.id] {
+                submenu.addItem(speakerItem(speakers, screen: screen))
             }
         }
         if showStandby && screen.supportsDDC && display.isEnabled {

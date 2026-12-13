@@ -10,6 +10,7 @@ struct MenuView: View {
     let power: PowerController
     let utilities: UtilitiesController
     let inputs: MonitorInputController
+    let audio: MonitorAudioController
     let profiles: ProfileController
     let screenshots: ScreenshotCoordinator
     let onOpenSettings: () -> Void
@@ -72,6 +73,7 @@ struct MenuView: View {
         .frame(width: 320)
         .environment(\.useGlass, style == .cards)
         .environment(inputs)
+        .environment(audio)
         .background(alignment: .topLeading) { keyboardShortcuts }
     }
 
@@ -303,6 +305,7 @@ struct ModeRefresher: ViewModifier {
 
 private struct ScreenCard: View {
     @Environment(MonitorInputController.self) private var inputs
+    @Environment(MonitorAudioController.self) private var audio
     let screen: ScreenController.Screen
     let controller: ScreenController
     let modes: DisplayModeController
@@ -339,6 +342,9 @@ private struct ScreenCard: View {
                 }
                 if let available = inputs.screens[screen.id] {
                     InputChips(display: screen.id, inputs: available)
+                }
+                if let speakers = audio.screens[screen.id] {
+                    SpeakerCard(display: screen.id, speakers: speakers)
                 }
             }
         }

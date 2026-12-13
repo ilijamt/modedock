@@ -50,6 +50,8 @@
       "screen.sleep": "Schermen laten sluimeren",
       "screen.allOn": "Alle schermen aan",
       "screen.input": "Monitoringang gewisseld",
+      "screen.speakerVolume": "Volume monitorluidsprekers",
+      "screen.speakerMute": "Monitorluidsprekers gedempt",
       "profile.save": "Profiel bewaard",
       "profile.apply": "Profiel toegepast",
       "profile.autoApply": "Automatisch profiel",
