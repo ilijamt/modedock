@@ -7,6 +7,7 @@ struct BrightnessSlider: View {
     let level: BrightnessController.ScreenBrightness
     let brightness: BrightnessController
     var showsAuto = true
+    @AppStorage(SettingsKey.dimBelowMinimum) private var dimBelowMinimum = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -23,6 +24,11 @@ struct BrightnessSlider: View {
             }
         }
         .tip(verbatim: help)
+        .contextMenu {
+            if level.backend != .software {
+                Toggle("Dim Below the Lowest Brightness", isOn: $dimBelowMinimum)
+            }
+        }
     }
 
     private var help: String {

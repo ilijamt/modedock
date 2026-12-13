@@ -1,6 +1,7 @@
 import AppKit
 import KeyboardShortcuts
 import ModeDockCore
+import SwiftUI
 import Vision
 
 extension KeyboardShortcuts.Name {
@@ -78,6 +79,21 @@ enum ScreenText {
             let lines = (text.results ?? []).compactMap { $0.topCandidates(1).first?.string }
             return lines.isEmpty ? .nothing : .text(lines.joined(separator: "\n"))
         }.value
+    }
+}
+
+/// The right-click menu of a tool's tile or row.
+struct ScreenToolMenu: View {
+    let tool: ScreenTool
+    @AppStorage(SettingsKey.colorFormat) private var colorFormat = ColorFormat.hex.rawValue
+
+    var body: some View {
+        if tool == .pickColor {
+            Picker("Copy As", selection: $colorFormat) {
+                ForEach(ColorFormat.allCases) { Text(verbatim: $0.title).tag($0.rawValue) }
+            }
+            .pickerStyle(.inline)
+        }
     }
 }
 

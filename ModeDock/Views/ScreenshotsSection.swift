@@ -41,6 +41,7 @@ struct ScreenshotsSection: View {
                     ) { screenshots.run(tool) }
                     .disabled(!screenshots.canUse(tool))
                     .tip(verbatim: tool.help)
+                    .contextMenu { ScreenToolMenu(tool: tool) }
                 }
             }
             if !PanelItem.hidden(in: hiddenItems).contains(.screenshotOptions) {
@@ -109,6 +110,7 @@ struct RowsScreenshotsSection: View {
                         .buttonStyle(.plain)
                         .disabled(!screenshots.canUse(tool))
                         .tip(verbatim: tool.help)
+                        .contextMenu { ScreenToolMenu(tool: tool) }
                     }
                 }
             }

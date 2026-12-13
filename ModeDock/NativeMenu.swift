@@ -297,8 +297,25 @@ final class NativeMenu {
             item.isEnabled = screenshots.canUse(tool)
             item.setShortcut(KeyboardShortcuts.getShortcut(for: tool.shortcut))
             menu.addItem(item)
+            if tool == .pickColor { menu.addItem(colorFormatItem()) }
         }
         addError(controller.lastError, to: menu)
+    }
+
+    private func colorFormatItem() -> NSMenuItem {
+        let item = NSMenuItem(title: String(localized: "Copy Colors As"), action: nil, keyEquivalent: "")
+        item.indentationLevel = 1
+        let current = UserDefaults.standard.string(forKey: SettingsKey.colorFormat).flatMap(ColorFormat.init) ?? .hex
+        let menu = NSMenu()
+        for format in ColorFormat.allCases {
+            let choice = ActionItem(format.title) {
+                UserDefaults.standard.set(format.rawValue, forKey: SettingsKey.colorFormat)
+            }
+            choice.state = format == current ? .on : .off
+            menu.addItem(choice)
+        }
+        item.submenu = menu
+        return item
     }
 
     private static func askForScreenRecording(_ controller: ScreenshotController) {
@@ -484,6 +501,15 @@ final class NativeMenu {
                 }
             }
             submenu.addItem(.separator())
+            if let level = brightness.screens[screen.id], level.backend != .software {
+                let dim = ActionItem(String(localized: "Dim Below the Lowest Brightness")) {
+                    let defaults = UserDefaults.standard
+                    defaults.set(
+                        !defaults.bool(forKey: SettingsKey.dimBelowMinimum), forKey: SettingsKey.dimBelowMinimum)
+                }
+                dim.state = UserDefaults.standard.bool(forKey: SettingsKey.dimBelowMinimum) ? .on : .off
+                submenu.addItem(dim)
+            }
             if let auto = brightness.screens[screen.id]?.autoBrightness {
                 let autoItem = ActionItem(String(localized: "Automatic Brightness")) { [brightness] in
                     brightness.setAutoBrightness(!auto, for: screen.id)
