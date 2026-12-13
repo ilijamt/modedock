@@ -322,6 +322,13 @@ final class NativeMenu {
         }
         screensOn.state = KeepAwakeSettings.keepScreensOn ? .on : .off
         durations.addItem(screensOn)
+        if LidSleepHelper.hasLid {
+            let lidClosed = ActionItem(String(localized: "Stay Awake With Lid Closed")) { [power] in
+                KeepAwakeSettings.setLidClosed(!KeepAwakeSettings.lidClosed, power: power)
+            }
+            lidClosed.state = KeepAwakeSettings.lidClosed ? .on : .off
+            durations.addItem(lidClosed)
+        }
         keepAwake.submenu = durations
         return keepAwake
     }

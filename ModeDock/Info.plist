@@ -24,6 +24,8 @@
 	<string>public.app-category.utilities</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>ModeDockTeamID</key>
+	<string>$(DEVELOPMENT_TEAM)</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>ModeDock asks Finder to empty the Trash.</string>
 	<key>NSHumanReadableCopyright</key>

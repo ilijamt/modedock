@@ -97,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         AppAppearance.apply()
         applyDDCWriteInterval()
+        if LidSleepHelper.hasLid { power.lidSleep = LidSleepHelper.shared }
         // Keep Awake only stops idle sleep, so a sleep that happens anyway (Sleep Mac, closing the
         // lid, Apple menu → Sleep) was asked for: that's the end of the Keep Awake session.
         NSWorkspace.shared.notificationCenter.addObserver(

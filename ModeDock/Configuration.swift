@@ -35,7 +35,7 @@ enum ConfigGroup: String, CaseIterable, Identifiable, Codable, CodingKeyRepresen
         case .general:
             [
                 AppAppearance.key, AppLanguage.key, SettingsKey.keepAwakeDuration, SettingsKey.keepAwakeCustomMinutes,
-                SettingsKey.keepScreensOn, LogFile.enabledKey,
+                SettingsKey.keepScreensOn, SettingsKey.keepAwakeLidClosed, LogFile.enabledKey,
             ]
         case .menu:
             [

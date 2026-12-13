@@ -29,7 +29,13 @@ targets:
     platform: macOS
     sources:
       - ModeDock
+      - Helper/LidSleepHelping.swift
     dependencies:
+      - target: ModeDockHelper
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
       - package: ModeDockKit
         product: ModeDockCore
       - package: ModeDockKit
@@ -49,11 +55,46 @@ targets:
         SUFeedURL: https://github.com/ilijamt/modedock/releases/latest/download/appcast.xml
         SUPublicEDKey: 6LRvawZbi5qw3hJUPGuCZZ2oOCf6XiFdv04o9vHogOc=
         SUEnableAutomaticChecks: true
+        # Lets the app check that it's talking to its own helper.
+        ModeDockTeamID: $(DEVELOPMENT_TEAM)
     entitlements:
       path: ModeDock/ModeDock.entitlements
       properties:
         # Needed under the hardened runtime to send Apple Events (Finder's "empty trash").
         com.apple.security.automation.apple-events: true
+    postBuildScripts:
+      # SMAppService needs the daemon's launchd plist in the bundle. It's written here so the dev
+      # build's daemon gets its own label, apart from the installed release's.
+      - name: Write helper launchd plist
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchDaemons/$(PRODUCT_BUNDLE_IDENTIFIER).helper.plist
+        script: |
+          set -eu
+          label="$PRODUCT_BUNDLE_IDENTIFIER.helper"
+          dir="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons"
+          mkdir -p "$dir"
+          cat >"$dir/$label.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>Label</key><string>$label</string>
+            <key>BundleProgram</key><string>Contents/MacOS/ModeDockHelper</string>
+            <key>ProgramArguments</key>
+            <array>
+              <string>ModeDockHelper</string>
+              <string>$label</string>
+              <string>$PRODUCT_BUNDLE_IDENTIFIER</string>
+              <string>$DEVELOPMENT_TEAM</string>
+            </array>
+            <key>MachServices</key><dict><key>$label</key><true/></dict>
+            <key>AssociatedBundleIdentifiers</key><array><string>$PRODUCT_BUNDLE_IDENTIFIER</string></array>
+            <!-- At boot it puts lid sleep back in case a crash or power loss left it off. -->
+            <key>RunAtLoad</key><true/>
+          </dict>
+          </plist>
+          EOF
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.matoski.modedock
@@ -70,6 +111,22 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: com.matoski.modedock.dev
           PRODUCT_NAME: ModeDock Dev
           PRODUCT_MODULE_NAME: ModeDock
+
+  ModeDockHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - Helper
+    settings:
+      base:
+        # Must match LidSleepHelperInfo.identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: com.matoski.modedock.helper
+        # Without an Info.plist, codesign would use the product name as the identifier.
+        GENERATE_INFOPLIST_FILE: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
 
 schemes:
   ModeDock:

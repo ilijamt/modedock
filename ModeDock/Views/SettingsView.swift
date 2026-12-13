@@ -60,6 +60,7 @@ private struct GeneralSettingsView: View {
     @Environment(LaunchAtLogin.self) private var launchAtLogin
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
     @AppStorage(SettingsKey.keepScreensOn) private var keepScreensOn = true
+    @AppStorage(SettingsKey.keepAwakeLidClosed) private var lidClosed = false
 
     var body: some View {
         SettingsPage {
@@ -97,6 +98,14 @@ private struct GeneralSettingsView: View {
             )
             .labeledSettingsRow("Keep Awake:")
             .help("When off, screens can sleep while the Mac stays awake.")
+            if LidSleepHelper.hasLid {
+                Toggle(
+                    "Stay awake with the lid closed",
+                    isOn: Binding(get: { lidClosed }, set: { KeepAwakeSettings.setLidClosed($0, power: power) })
+                )
+                .help("Keeps the Mac running with the lid closed during Keep Awake, without an external display.")
+                SettingsNote("Asks once for approval in Login Items. The lid works as usual again when Keep Awake ends, ModeDock quits or the battery drops to 10%.")
+            }
 
             SettingsGap()
 

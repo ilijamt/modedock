@@ -17,9 +17,21 @@ enum KeepAwakeSettings {
         UserDefaults.standard.object(forKey: SettingsKey.keepScreensOn) as? Bool ?? true
     }
 
+    /// Only on Macs with a lid.
+    static var lidClosed: Bool {
+        LidSleepHelper.hasLid && UserDefaults.standard.bool(forKey: SettingsKey.keepAwakeLidClosed)
+    }
+
     static func start(minutes: Int?, power: PowerController) {
         Self.minutes = minutes
-        power.startKeepAwake(minutes: minutes, keepScreensOn: keepScreensOn)
+        power.startKeepAwake(minutes: minutes, keepScreensOn: keepScreensOn, lidClosed: lidClosed)
+    }
+
+    static func setLidClosed(_ on: Bool, power: PowerController) {
+        UserDefaults.standard.set(on, forKey: SettingsKey.keepAwakeLidClosed)
+        // Asks for approval now rather than when Keep Awake is next switched on.
+        if on { LidSleepHelper.shared.prepare() }
+        power.setLidClosed(on)
     }
 
     static func setKeepScreensOn(_ on: Bool, power: PowerController) {
@@ -92,6 +104,7 @@ struct PowerSection: View {
     let power: PowerController
     @State private var editingCustom = false
     @AppStorage(SettingsKey.keepScreensOn) private var keepScreensOn = true
+    @AppStorage(SettingsKey.keepAwakeLidClosed) private var lidClosed = false
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
@@ -157,6 +170,15 @@ struct PowerSection: View {
                 keepScreensOn
                     ? "Screens stay on during Keep Awake. Click to let them sleep."
                     : "Screens can sleep during Keep Awake. Click to keep them on.")
+            if LidSleepHelper.hasLid {
+                CircleToggle(systemImage: "laptopcomputer", isOn: lidClosed, size: 24) {
+                    KeepAwakeSettings.setLidClosed(!lidClosed, power: power)
+                }
+                .tip(
+                    lidClosed
+                        ? "The Mac stays awake with the lid closed during Keep Awake. Click to let it sleep."
+                        : "The Mac sleeps when the lid closes. Click to keep it awake during Keep Awake.")
+            }
             CircleToggle(systemImage: "power", isOn: power.isKeepingAwake) {
                 KeepAwakeSettings.toggle(power)
             }
@@ -232,6 +254,7 @@ struct RowsPowerSection: View {
     let power: PowerController
     @State private var editingCustom = false
     @AppStorage(SettingsKey.keepScreensOn) private var keepScreensOn = true
+    @AppStorage(SettingsKey.keepAwakeLidClosed) private var lidClosed = false
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
@@ -329,6 +352,19 @@ struct RowsPowerSection: View {
             )
             .toggleStyle(.switch)
             .labelsHidden()
+        }
+        if LidSleepHelper.hasLid {
+            Divider()
+            Row {
+                Text("Stay Awake With Lid Closed")
+                Spacer()
+                Toggle(
+                    "Stay Awake With Lid Closed",
+                    isOn: Binding(get: { lidClosed }, set: { KeepAwakeSettings.setLidClosed($0, power: power) })
+                )
+                .toggleStyle(.switch)
+                .labelsHidden()
+            }
         }
     }
 

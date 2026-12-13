@@ -101,6 +101,13 @@ public struct IOKitPowerSystem: PowerSystem {
     }
 }
 
+/// Keeps the Mac awake with the lid closed. That takes root, so the app provides it through a helper.
+@MainActor
+public protocol LidSleepControl: AnyObject {
+    /// Calls back with nil once macOS has the setting.
+    func setLidSleepDisabled(_ disabled: Bool, completion: @escaping @MainActor ((any Error)?) -> Void)
+}
+
 public enum PowerError: Error, LocalizedError {
     case unsupported, commandFailed, assertionRefused
 
@@ -167,6 +174,9 @@ public final class PowerController {
     public private(set) var keepAwake: KeepAwake?
     public private(set) var battery: BatteryStatus?
     public private(set) var lastError: String?
+    /// Whether Keep Awake is also holding off sleep when the lid closes.
+    public private(set) var isHoldingLid = false
+    public var lidSleep: LidSleepControl?
 
     private let system: PowerSystem
     private var assertion: UInt32?
@@ -178,10 +188,14 @@ public final class PowerController {
 
     public var isKeepingAwake: Bool { keepAwake != nil }
 
-    public func startKeepAwake(minutes: Int?, keepScreensOn: Bool) {
+    public func startKeepAwake(minutes: Int?, keepScreensOn: Bool, lidClosed: Bool = false) {
         Telemetry.shared.record(.keepAwake)
-        stopKeepAwake()
-        guard let id = preventSleep(keepScreensOn: keepScreensOn) else { return }
+        // Not stopKeepAwake(): letting go of the lid only to take it again would ask the helper twice.
+        endSession()
+        guard let id = preventSleep(keepScreensOn: keepScreensOn) else {
+            setHoldingLid(false)
+            return
+        }
         assertion = id
         lastError = nil
         let minutes = minutes.flatMap { $0 > 0 ? $0 : nil }
@@ -194,6 +208,12 @@ public final class PowerController {
                 self?.stopKeepAwake()
             }
         }
+        setHoldingLid(lidClosed)
+    }
+
+    public func setLidClosed(_ lidClosed: Bool) {
+        guard isKeepingAwake else { return }
+        setHoldingLid(lidClosed)
     }
 
     public func setKeepScreensOn(_ keepScreensOn: Bool) {
@@ -205,6 +225,11 @@ public final class PowerController {
     }
 
     public func stopKeepAwake() {
+        endSession()
+        setHoldingLid(false)
+    }
+
+    private func endSession() {
         expiry?.cancel()
         expiry = nil
         if let assertion { system.allowSleep(assertion) }
@@ -213,9 +238,13 @@ public final class PowerController {
     }
 
     /// Keep Awake only holds off idle sleep, so it doesn't block this.
+    /// With the lid held the Mac can't sleep at all, so that goes first.
     public func sleep() {
         Telemetry.shared.record(.macSleep)
-        lastError = errorMessage { try system.sleep() }
+        setHoldingLid(false) { [weak self] in
+            guard let self else { return }
+            lastError = errorMessage { try system.sleep() }
+        }
     }
 
     public func lockScreen() {
@@ -225,6 +254,22 @@ public final class PowerController {
 
     public func refreshBattery() {
         battery = system.battery()
+    }
+
+    private func setHoldingLid(_ hold: Bool, then done: (@MainActor () -> Void)? = nil) {
+        guard let lidSleep, hold != isHoldingLid else {
+            done?()
+            return
+        }
+        isHoldingLid = hold
+        lidSleep.setLidSleepDisabled(hold) { [weak self] error in
+            if let error, let self {
+                lastError = error.localizedDescription
+                // Only a failed hold changes the state: a failed release still leaves nothing to undo here.
+                if hold, isHoldingLid { isHoldingLid = false }
+            }
+            done?()
+        }
     }
 
     private func preventSleep(keepScreensOn: Bool) -> UInt32? {

@@ -799,6 +799,9 @@
         }
       }
     },
+    "Allow ModeDock in System Settings → General → Login Items, then try again.": {
+
+    },
     "Allow ModeDock in System Settings → Privacy & Security → Screen Recording. You may need to reopen ModeDock afterwards.": {
       "localizations": {
         "ja": {
@@ -1073,6 +1076,9 @@
           }
         }
       }
+    },
+    "Asks once for approval in Login Items. The lid works as usual again when Keep Awake ends, ModeDock quits or the battery drops to 10%.": {
+
     },
     "At least one screen has to stay on.": {
       "localizations": {
@@ -3464,6 +3470,9 @@
           }
         }
       }
+    },
+    "Keeps the Mac running with the lid closed during Keep Awake, without an external display.": {
+
     },
     "Kept in a folder, like the macOS screenshots.": {
 
@@ -6386,6 +6395,12 @@
         }
       }
     },
+    "Stay Awake With Lid Closed": {
+
+    },
+    "Stay awake with the lid closed": {
+
+    },
     "Step %lld of %lld": {
       "localizations": {
         "en": {
@@ -6558,6 +6573,12 @@
           }
         }
       }
+    },
+    "The Mac sleeps when the lid closes. Click to keep it awake during Keep Awake.": {
+
+    },
+    "The Mac stays awake with the lid closed during Keep Awake. Click to let it sleep.": {
+
     },
     "The arrangement stays as saved. Update from Current takes it from your screens as they are now.": {
       "localizations": {
@@ -7486,6 +7507,9 @@
 
     },
     "macOS calls this Screen Recording. ModeDock only takes pictures and never records audio.": {
+
+    },
+    "macOS didn't keep the Mac awake with the lid closed.": {
 
     },
     "macOS keys:": {

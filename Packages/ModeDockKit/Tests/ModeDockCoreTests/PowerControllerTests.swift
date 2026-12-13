@@ -27,7 +27,66 @@ private final class FakePowerSystem: PowerSystem {
 }
 
 @MainActor
+private final class FakeLidSleep: LidSleepControl {
+    struct Refused: Error {}
+    var refuse = false
+    private(set) var calls: [Bool] = []
+    var disabled: Bool { calls.last ?? false }
+
+    func setLidSleepDisabled(_ disabled: Bool, completion: @escaping @MainActor ((any Error)?) -> Void) {
+        calls.append(disabled)
+        completion(refuse && disabled ? Refused() : nil)
+    }
+}
+
+@MainActor
 struct PowerControllerTests {
+    @Test func lidHoldFollowsKeepAwake() {
+        let lid = FakeLidSleep()
+        let controller = PowerController(system: FakePowerSystem())
+        controller.lidSleep = lid
+
+        controller.startKeepAwake(minutes: nil, keepScreensOn: true, lidClosed: true)
+        #expect(controller.isHoldingLid)
+        // Restarting with another duration keeps the hold without asking again.
+        controller.startKeepAwake(minutes: 30, keepScreensOn: true, lidClosed: true)
+        #expect(lid.calls == [true])
+
+        controller.setLidClosed(false)
+        #expect(!controller.isHoldingLid)
+        controller.setLidClosed(true)
+        controller.stopKeepAwake()
+        #expect(lid.calls == [true, false, true, false])
+        #expect(!controller.isHoldingLid)
+
+        // Without Keep Awake the option only matters next time.
+        controller.setLidClosed(true)
+        #expect(lid.calls.count == 4)
+    }
+
+    @Test func lidIsReleasedBeforeSleeping() {
+        let system = FakePowerSystem()
+        let lid = FakeLidSleep()
+        let controller = PowerController(system: system)
+        controller.lidSleep = lid
+        controller.startKeepAwake(minutes: nil, keepScreensOn: true, lidClosed: true)
+
+        controller.sleep()
+        #expect(lid.calls == [true, false])
+        #expect(system.sleeps == 1)
+    }
+
+    @Test func refusedLidHoldIsReported() {
+        let lid = FakeLidSleep()
+        lid.refuse = true
+        let controller = PowerController(system: FakePowerSystem())
+        controller.lidSleep = lid
+        controller.startKeepAwake(minutes: nil, keepScreensOn: true, lidClosed: true)
+        #expect(controller.isKeepingAwake)
+        #expect(!controller.isHoldingLid)
+        #expect(controller.lastError != nil)
+    }
+
     @Test func keepAwakeHoldsOneAssertionUntilStopped() {
         let system = FakePowerSystem()
         let controller = PowerController(system: system)
