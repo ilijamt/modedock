@@ -85,6 +85,7 @@ private struct ScreenRows: View {
     @Environment(MonitorInputController.self) private var inputs
     @Environment(MonitorAudioController.self) private var audio
     @State private var confirmingInput: UInt8?
+    @State private var renaming = false
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
 
     private var display: Display { screen.display }
@@ -95,6 +96,10 @@ private struct ScreenRows: View {
             Image(systemName: display.systemImage)
                 .frame(width: 20)
             Text(display.name).lineLimit(1)
+                .onTapGesture(count: 2) { renaming = true }
+                .contextMenu {
+                    ScreenNameMenu(screen: screen, controller: controller) { renaming = true }
+                }
             if screenModes?.isMain == true && display.isEnabled {
                 Text("Main").foregroundStyle(.secondary)
             }
@@ -111,6 +116,11 @@ private struct ScreenRows: View {
             .toggleStyle(.switch)
             .labelsHidden()
             .disabled(display.isEnabled && !screen.canDisable)
+        }
+        if renaming {
+            ScreenRenameEditor(screen: screen, controller: controller) { renaming = false }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 8)
         }
 
         if display.isEnabled, let screenModes {

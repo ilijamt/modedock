@@ -313,6 +313,7 @@ private struct ScreenCard: View {
     @AppStorage(SettingsKey.showDDCStandby) private var showDDCStandby = false
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     @State private var showingModes = false
+    @State private var renaming = false
 
     private var display: Display { screen.display }
     private var screenModes: DisplayModeController.ScreenModes? { modes.screens[screen.id] }
@@ -334,6 +335,9 @@ private struct ScreenCard: View {
             }
             // Below the card rather than inside it: controls inside interactive glass have
             // crashed SwiftUI on macOS 26.
+            if renaming {
+                ScreenRenameEditor(screen: screen, controller: controller) { renaming = false }
+            }
             if let change = modes.pending, change.display == screen.id {
                 PendingResolutionStrip(change: change, modes: modes)
             } else if showingModes, display.isEnabled, let screenModes {
@@ -362,6 +366,10 @@ private struct ScreenCard: View {
                     Text(display.name)
                         .font(.system(size: 13, weight: .medium))
                         .lineLimit(1)
+                        .onTapGesture(count: 2) { renaming = true }
+                        .contextMenu {
+                            ScreenNameMenu(screen: screen, controller: controller) { renaming = true }
+                        }
                     if screenModes?.isMain == true && display.isEnabled {
                         Text("Main")
                             .font(.caption2.weight(.semibold))

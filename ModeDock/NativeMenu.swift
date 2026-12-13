@@ -123,6 +123,24 @@ final class NativeMenu {
         addError(profiles.lastError, to: menu)
     }
 
+    /// An empty name goes back to the one macOS gives the screen.
+    private static func renameScreen(_ screen: ScreenController.Screen, screens: ScreenController) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Rename \(screen.display.name)")
+        alert.informativeText = String(localized: "Leave it empty to use the name macOS gives the screen.")
+        let field = NSTextField(string: screens.customNames[screen.display.identity] ?? "")
+        field.placeholderString = screens.systemName(of: screen.display)
+        field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
+        alert.accessoryView = field
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        NSApp.activate(ignoringOtherApps: true)
+        alert.window.level = .modalPanel
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        ScreenNames.set(field.stringValue, for: screen.display.identity)
+    }
+
     private static func saveProfile(_ profiles: ProfileController, screens: ScreenController) {
         let suggested = profiles.suggestedName(screens: screens)
         let alert = NSAlert()
@@ -490,6 +508,8 @@ final class NativeMenu {
                     Task { await screens.setStandby(!screen.isInStandby, screen: screen.id) }
                 })
         }
+        submenu.addItem(
+            ActionItem(String(localized: "Rename…")) { [screens] in Self.renameScreen(screen, screens: screens) })
         let power = ActionItem(display.isEnabled ? String(localized: "Turn Off") : String(localized: "Turn On")) {
             [screens] in
             Telemetry.shared.record(.screenToggle)
