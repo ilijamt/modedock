@@ -28,6 +28,8 @@
 	<string>$(DEVELOPMENT_TEAM)</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>ModeDock asks Finder to empty the Trash.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>ModeDock turns Bluetooth off while the Mac sleeps, when you choose to.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Ilija Matoski. MIT License.</string>
 	<key>SUEnableAutomaticChecks</key>

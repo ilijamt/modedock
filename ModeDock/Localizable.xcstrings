@@ -1236,6 +1236,9 @@
     "Black out the screens and turn off the keyboard while you clean them.": {
 
     },
+    "Bluetooth comes back on at wake, if it was on before.": {
+
+    },
     "Both": {
 
     },
@@ -5579,6 +5582,9 @@
         }
       }
     },
+    "Saves battery, and lets headphones connect to your phone while the Mac sleeps.": {
+
+    },
     "Saves the screens that are on, their resolutions, arrangement and brightness.": {
       "localizations": {
         "ja": {
@@ -6324,6 +6330,9 @@
         }
       }
     },
+    "Sleep:": {
+
+    },
     "Some may not display correctly.": {
       "localizations": {
         "ja": {
@@ -6974,6 +6983,9 @@
           }
         }
       }
+    },
+    "Turn Bluetooth off while the Mac sleeps": {
+
     },
     "Turn Off": {
       "localizations": {

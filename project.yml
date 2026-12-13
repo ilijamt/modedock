@@ -52,6 +52,7 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: Copyright © 2026 Ilija Matoski. MIT License.
         NSAppleEventsUsageDescription: ModeDock asks Finder to empty the Trash.
+        NSBluetoothAlwaysUsageDescription: ModeDock turns Bluetooth off while the Mac sleeps, when you choose to.
         SUFeedURL: https://github.com/ilijamt/modedock/releases/latest/download/appcast.xml
         SUPublicEDKey: 6LRvawZbi5qw3hJUPGuCZZ2oOCf6XiFdv04o9vHogOc=
         SUEnableAutomaticChecks: true

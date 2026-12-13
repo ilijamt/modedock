@@ -59,6 +59,7 @@
       "profile.switcher": "プロファイルの切り替え",
       "power.keepAwake": "スリープ防止",
       "power.keepAwakeAuto": "スリープ防止を自動でオン",
+      "power.bluetoothSleep": "スリープ中に Bluetooth をオフ",
       "power.sleep": "Mac をスリープ",
       "power.lock": "画面をロック",
       "utility.darkMode": "ダークモード",

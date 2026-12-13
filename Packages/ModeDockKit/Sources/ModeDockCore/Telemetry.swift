@@ -30,6 +30,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
 
     case keepAwake = "power.keepAwake"
     case keepAwakeAutomatic = "power.keepAwakeAuto"
+    case bluetoothSleep = "power.bluetoothSleep"
     case macSleep = "power.sleep"
     case screenLock = "power.lock"
 

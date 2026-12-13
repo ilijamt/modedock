@@ -61,6 +61,7 @@ private struct GeneralSettingsView: View {
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
     @AppStorage(SettingsKey.keepScreensOn) private var keepScreensOn = true
     @AppStorage(SettingsKey.keepAwakeLidClosed) private var lidClosed = false
+    @AppStorage(SettingsKey.bluetoothOffDuringSleep) private var bluetoothOffDuringSleep = false
 
     var body: some View {
         SettingsPage {
@@ -112,6 +113,17 @@ private struct GeneralSettingsView: View {
             SettingsGap()
 
             KeepAwakeTriggerSettings()
+
+            SettingsGap()
+
+            Toggle("Turn Bluetooth off while the Mac sleeps", isOn: $bluetoothOffDuringSleep)
+                .labeledSettingsRow("Sleep:")
+                .help("Bluetooth comes back on at wake, if it was on before.")
+                .onChange(of: bluetoothOffDuringSleep) { _, on in
+                    // Reading it once asks for Bluetooth access now rather than at the next sleep.
+                    if on { _ = SystemBluetoothPower().isOn() }
+                }
+            SettingsNote("Saves battery, and lets headphones connect to your phone while the Mac sleeps.")
 
             SettingsGap()
 

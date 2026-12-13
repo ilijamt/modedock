@@ -66,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBar: MenuBarController?
     private var displayObserver: DisplayObserver?
     private lazy var keepAwakeTriggers = KeepAwakeTriggerMonitor(power: power)
+    private let bluetoothSleep = BluetoothSleep()
 
     /// Both builds would grab the brightness keys and shortcuts.
     private func quitOtherBuild() {
@@ -105,8 +106,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.power.endForSleep() }
+            MainActor.assumeIsolated {
+                self?.power.endForSleep()
+                self?.bluetoothSleep.willSleep()
+            }
         }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.bluetoothSleep.didWake() }
+        }
+        bluetoothSleep.didWake()
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -212,10 +222,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         brightnessKeys.update()
     }
 
+    /// Brightness settings, and Bluetooth during sleep.
     private func applyBrightnessSettings() {
         let milliseconds = UserDefaults.standard.object(forKey: SettingsKey.ddcWriteInterval) as? Int
         brightness.ddcWriteInterval = .milliseconds(milliseconds ?? SettingsKey.ddcWriteIntervalDefault)
         brightness.dimBelowMinimum = UserDefaults.standard.bool(forKey: SettingsKey.dimBelowMinimum)
+        bluetoothSleep.isEnabled = UserDefaults.standard.bool(forKey: SettingsKey.bluetoothOffDuringSleep)
     }
 
     private func refreshBrightness() {

@@ -155,6 +155,7 @@ enum SettingsKey {
     static let keepAwakeApps = "keepAwakeApps"
     static let keepAwakeOnPower = "keepAwakeOnPower"
     static let keepAwakeExternalDisplay = "keepAwakeExternalDisplay"
+    static let bluetoothOffDuringSleep = "bluetoothOffDuringSleep"
     /// "folder" or "clipboard".
     static let screenshotDestination = "screenshotDestination"
     /// A folder path; empty for the folder macOS saves screenshots to.

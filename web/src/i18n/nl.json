@@ -59,6 +59,7 @@
       "profile.switcher": "Profielwisselaar",
       "power.keepAwake": "Wakker houden",
       "power.keepAwakeAuto": "Wakker houden automatisch aan",
+      "power.bluetoothSleep": "Bluetooth uit tijdens slaap",
       "power.sleep": "Mac laten sluimeren",
       "power.lock": "Scherm vergrendeld",
       "utility.darkMode": "Donkere modus",

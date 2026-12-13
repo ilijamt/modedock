@@ -46,12 +46,20 @@ public enum PrivateAPI {
     public static let dockAutoHide: GetSwitch? = symbol("CoreDockGetAutoHideEnabled")
     public static let setDockAutoHide: SetSwitch? = symbol("CoreDockSetAutoHideEnabled")
 
+    public typealias GetPower = @convention(c) () -> Int32
+    public typealias SetPower = @convention(c) (Int32) -> Void
+
+    /// The Bluetooth switch in Control Center; 1 is on.
+    public static let bluetoothPower: GetPower? = symbol("IOBluetoothPreferenceGetControllerPowerState")
+    public static let setBluetoothPower: SetPower? = symbol("IOBluetoothPreferenceSetControllerPowerState")
+
     nonisolated(unsafe) private static let handles: [UnsafeMutableRawPointer?] = [
         dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY),
         dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_LAZY),
         dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_LAZY),
         dlopen("/System/Library/PrivateFrameworks/login.framework/login", RTLD_LAZY),
         dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY),
+        dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_LAZY),
         UnsafeMutableRawPointer(bitPattern: -2),  // RTLD_DEFAULT
     ]
 

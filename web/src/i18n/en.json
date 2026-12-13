@@ -59,6 +59,7 @@
       "profile.switcher": "Profile switcher",
       "power.keepAwake": "Keep Awake",
       "power.keepAwakeAuto": "Keep Awake turned on automatically",
+      "power.bluetoothSleep": "Bluetooth off during sleep",
       "power.sleep": "Slept the Mac",
       "power.lock": "Locked the screen",
       "utility.darkMode": "Dark Mode",
