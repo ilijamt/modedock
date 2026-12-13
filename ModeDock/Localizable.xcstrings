@@ -591,6 +591,9 @@
         }
       }
     },
+    "Add App…": {
+
+    },
     "Adds other aspect ratios, low-resolution sizes and modes macOS hides.": {
       "localizations": {
         "ja": {
@@ -3385,6 +3388,12 @@
         }
       }
     },
+    "Keep Awake stays on while any of these apps is running.": {
+
+    },
+    "Keep Awake turns off again once none of these applies. If you turn it off yourself, it stays off until then.": {
+
+    },
     "Keep Awake:": {
       "localizations": {
         "ja": {
@@ -4378,6 +4387,9 @@
         }
       }
     },
+    "On automatically": {
+
+    },
     "On until %@": {
       "localizations": {
         "ja": {
@@ -4971,6 +4983,9 @@
           }
         }
       }
+    },
+    "Remove": {
+
     },
     "Rename": {
       "localizations": {
@@ -6944,6 +6959,9 @@
         }
       }
     },
+    "Turn on automatically:": {
+
+    },
     "Turn on or off:": {
       "localizations": {
         "ja": {
@@ -7435,6 +7453,12 @@
           }
         }
       }
+    },
+    "While an external display is connected": {
+
+    },
+    "While on the power adapter": {
+
     },
     "Window": {
       "localizations": {

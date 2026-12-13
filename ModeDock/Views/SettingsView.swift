@@ -109,6 +109,10 @@ private struct GeneralSettingsView: View {
 
             SettingsGap()
 
+            KeepAwakeTriggerSettings()
+
+            SettingsGap()
+
             UpdatesSection()
 
             SettingsGap()

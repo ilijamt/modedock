@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
     private var menuBar: MenuBarController?
     private var displayObserver: DisplayObserver?
+    private lazy var keepAwakeTriggers = KeepAwakeTriggerMonitor(power: power)
 
     /// Both builds would grab the brightness keys and shortcuts.
     private func quitOtherBuild() {
@@ -103,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.power.stopKeepAwake() }
+            MainActor.assumeIsolated { self?.power.endForSleep() }
         }
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
@@ -145,8 +146,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar?.onClose = { [weak self] in
             if let change = self?.modes.pending { self?.confirmation.show(for: change) }
         }
+        keepAwakeTriggers.start()
         displayObserver = DisplayObserver { [weak self] in
             guard let self else { return }
+            keepAwakeTriggers.update()
             Task {
                 await self.screens.displaysChanged()
                 await self.brightness.refresh(displays: self.screens.screens.map(\.display))

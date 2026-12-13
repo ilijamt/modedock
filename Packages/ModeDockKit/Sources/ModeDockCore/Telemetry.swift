@@ -26,6 +26,7 @@ public enum TelemetryEvent: String, CaseIterable, Codable, Sendable {
     case profileSwitcher = "profile.switcher"
 
     case keepAwake = "power.keepAwake"
+    case keepAwakeAutomatic = "power.keepAwakeAuto"
     case macSleep = "power.sleep"
     case screenLock = "power.lock"
 

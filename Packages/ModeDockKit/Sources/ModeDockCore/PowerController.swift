@@ -108,6 +108,25 @@ public protocol LidSleepControl: AnyObject {
     func setLidSleepDisabled(_ disabled: Bool, completion: @escaping @MainActor ((any Error)?) -> Void)
 }
 
+/// What starts Keep Awake on its own. It runs while any of these applies.
+public struct KeepAwakeTriggers: Equatable, Sendable {
+    public var apps: Set<String>
+    public var onPower: Bool
+    public var externalDisplay: Bool
+
+    public init(apps: Set<String> = [], onPower: Bool = false, externalDisplay: Bool = false) {
+        self.apps = apps
+        self.onPower = onPower
+        self.externalDisplay = externalDisplay
+    }
+
+    public var isEmpty: Bool { apps.isEmpty && !onPower && !externalDisplay }
+
+    public func applies(runningApps: Set<String>, onPower: Bool, externalDisplays: Int) -> Bool {
+        !apps.isDisjoint(with: runningApps) || (self.onPower && onPower) || (externalDisplay && externalDisplays > 0)
+    }
+}
+
 public enum PowerError: Error, LocalizedError {
     case unsupported, commandFailed, assertionRefused
 
@@ -169,6 +188,8 @@ public final class PowerController {
     public struct KeepAwake: Equatable, Sendable {
         public var minutes: Int?
         public var endsAt: Date?
+        /// Started by a trigger, so it ends when the trigger no longer applies.
+        public var automatic = false
     }
 
     public private(set) var keepAwake: KeepAwake?
@@ -181,6 +202,10 @@ public final class PowerController {
     private let system: PowerSystem
     private var assertion: UInt32?
     private var expiry: Task<Void, Never>?
+    private var triggered = false
+    /// Turned off by hand while a trigger applied: stays off until the trigger stops applying.
+    private var triggerPaused = false
+    private var triggerOptions = (keepScreensOn: true, lidClosed: false)
 
     public init(system: PowerSystem = IOKitPowerSystem()) {
         self.system = system
@@ -190,6 +215,23 @@ public final class PowerController {
 
     public func startKeepAwake(minutes: Int?, keepScreensOn: Bool, lidClosed: Bool = false) {
         Telemetry.shared.record(.keepAwake)
+        start(minutes: minutes, keepScreensOn: keepScreensOn, lidClosed: lidClosed, automatic: false)
+    }
+
+    /// A manual session is never ended here.
+    public func setTriggered(_ applies: Bool, keepScreensOn: Bool, lidClosed: Bool) {
+        triggered = applies
+        triggerOptions = (keepScreensOn, lidClosed)
+        if !applies {
+            triggerPaused = false
+            if keepAwake?.automatic == true { stop() }
+        } else if !triggerPaused, !isKeepingAwake {
+            Telemetry.shared.record(.keepAwakeAutomatic)
+            start(minutes: nil, keepScreensOn: keepScreensOn, lidClosed: lidClosed, automatic: true)
+        }
+    }
+
+    private func start(minutes: Int?, keepScreensOn: Bool, lidClosed: Bool, automatic: Bool) {
         // Not stopKeepAwake(): letting go of the lid only to take it again would ask the helper twice.
         endSession()
         guard let id = preventSleep(keepScreensOn: keepScreensOn) else {
@@ -200,12 +242,13 @@ public final class PowerController {
         lastError = nil
         let minutes = minutes.flatMap { $0 > 0 ? $0 : nil }
         let endsAt = minutes.map { Date().addingTimeInterval(TimeInterval($0 * 60)) }
-        keepAwake = KeepAwake(minutes: minutes, endsAt: endsAt)
+        keepAwake = KeepAwake(minutes: minutes, endsAt: endsAt, automatic: automatic)
         if let minutes {
             expiry = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(minutes * 60))
-                guard !Task.isCancelled else { return }
-                self?.stopKeepAwake()
+                guard !Task.isCancelled, let self else { return }
+                stop()
+                resumeTrigger()
             }
         }
         setHoldingLid(lidClosed)
@@ -224,7 +267,25 @@ public final class PowerController {
         system.allowSleep(old)
     }
 
+    /// Turning it off by hand also holds off a trigger that applies until it stops applying.
     public func stopKeepAwake() {
+        if triggered { triggerPaused = true }
+        stop()
+    }
+
+    /// The Mac is going to sleep anyway. A trigger that still applies starts it again with `resumeTrigger()`.
+    public func endForSleep() {
+        stop()
+    }
+
+    public func resumeTrigger() {
+        guard triggered, !triggerPaused, !isKeepingAwake else { return }
+        start(
+            minutes: nil, keepScreensOn: triggerOptions.keepScreensOn, lidClosed: triggerOptions.lidClosed,
+            automatic: true)
+    }
+
+    private func stop() {
         endSession()
         setHoldingLid(false)
     }

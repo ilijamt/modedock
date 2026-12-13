@@ -212,3 +212,47 @@ struct BatteryStatusTests {
         #expect(BatteryStatus(description: description(ac: true, type: kIOPSUPSType)) == nil)
     }
 }
+
+@MainActor
+struct KeepAwakeTriggerTests {
+    @Test func triggersApplyWhenAnyConditionHolds() {
+        let triggers = KeepAwakeTriggers(apps: ["com.apple.dt.Xcode"], onPower: true, externalDisplay: false)
+        #expect(triggers.applies(runningApps: ["com.apple.dt.Xcode"], onPower: false, externalDisplays: 0))
+        #expect(triggers.applies(runningApps: [], onPower: true, externalDisplays: 0))
+        #expect(!triggers.applies(runningApps: ["com.apple.Safari"], onPower: false, externalDisplays: 2))
+        #expect(KeepAwakeTriggers().isEmpty)
+    }
+
+    @Test func triggerStartsAndEndsOnlyItsOwnSession() {
+        let controller = PowerController(system: FakePowerSystem())
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        #expect(controller.keepAwake?.automatic == true)
+        controller.setTriggered(false, keepScreensOn: true, lidClosed: false)
+        #expect(!controller.isKeepingAwake)
+
+        controller.startKeepAwake(minutes: nil, keepScreensOn: true)
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        controller.setTriggered(false, keepScreensOn: true, lidClosed: false)
+        #expect(controller.keepAwake?.automatic == false)
+    }
+
+    @Test func turningOffByHandPausesTriggerUntilItClears() {
+        let controller = PowerController(system: FakePowerSystem())
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        controller.stopKeepAwake()
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        #expect(!controller.isKeepingAwake)
+        controller.setTriggered(false, keepScreensOn: true, lidClosed: false)
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        #expect(controller.isKeepingAwake)
+    }
+
+    @Test func sleepEndsTriggerSessionWithoutPausingIt() {
+        let controller = PowerController(system: FakePowerSystem())
+        controller.setTriggered(true, keepScreensOn: true, lidClosed: false)
+        controller.endForSleep()
+        #expect(!controller.isKeepingAwake)
+        controller.resumeTrigger()
+        #expect(controller.keepAwake?.automatic == true)
+    }
+}

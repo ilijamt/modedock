@@ -55,6 +55,7 @@
       "profile.autoApply": "プロファイルの自動適用",
       "profile.switcher": "プロファイルの切り替え",
       "power.keepAwake": "スリープ防止",
+      "power.keepAwakeAuto": "スリープ防止を自動でオン",
       "power.sleep": "Mac をスリープ",
       "power.lock": "画面をロック",
       "utility.darkMode": "ダークモード",

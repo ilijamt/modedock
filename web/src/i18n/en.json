@@ -55,6 +55,7 @@
       "profile.autoApply": "Automatic profile",
       "profile.switcher": "Profile switcher",
       "power.keepAwake": "Keep Awake",
+      "power.keepAwakeAuto": "Keep Awake turned on automatically",
       "power.sleep": "Slept the Mac",
       "power.lock": "Locked the screen",
       "utility.darkMode": "Dark Mode",

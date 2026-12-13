@@ -241,6 +241,8 @@ private struct KeepAwakeMenu: View {
         if let keepAwake = power.keepAwake {
             if let endsAt = keepAwake.endsAt {
                 Text("\(Text(timerInterval: Date.now...max(endsAt, .now), countsDown: true).monospacedDigit()) left")
+            } else if keepAwake.automatic {
+                Text("On automatically")
             } else {
                 Text("Until turned off")
             }
