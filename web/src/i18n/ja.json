@@ -70,6 +70,7 @@
       "utility.emptyTrash": "ゴミ箱を空にした",
       "utility.eject": "ディスクを取り出した",
       "utility.cleaningMode": "クリーニングモード",
+      "utility.quitApps": "アプリを終了",
       "capture.area": "範囲をキャプチャ",
       "capture.window": "ウインドウをキャプチャ",
       "capture.screen": "画面をキャプチャ",

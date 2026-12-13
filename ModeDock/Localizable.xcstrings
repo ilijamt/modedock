@@ -738,6 +738,9 @@
         }
       }
     },
+    "All but %@": {
+
+    },
     "All profiles": {
       "localizations": {
         "ja": {
@@ -5012,6 +5015,15 @@
         }
       }
     },
+    "Quit All": {
+
+    },
+    "Quit Apps": {
+
+    },
+    "Quit Apps…": {
+
+    },
     "Quit ModeDock": {
       "localizations": {
         "ja": {
@@ -5027,6 +5039,15 @@
           }
         }
       }
+    },
+    "Quit apps": {
+
+    },
+    "Quit every open app, or all but the one in front. ModeDock asks first.": {
+
+    },
+    "Quit every open app? Apps ask about unsaved changes first.": {
+
     },
     "Recommended settings are a good start.": {
 

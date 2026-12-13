@@ -221,7 +221,22 @@ final class NativeMenu {
             cleaning.image = NSImage(systemSymbolName: "bubbles.and.sparkles", accessibilityDescription: nil)
             menu.addItem(cleaning)
         }
+        if !hidden.contains(.quitApps) { menu.addItem(quitAppsItem()) }
         addError(utilities.lastError, to: menu)
+    }
+
+    /// Choosing from the submenu is the confirmation; apps still ask about unsaved work.
+    private func quitAppsItem() -> NSMenuItem {
+        let item = NSMenuItem(title: String(localized: "Quit Apps"), action: nil, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: "xmark.app", accessibilityDescription: nil)
+        let menu = NSMenu()
+        menu.addItem(ActionItem(String(localized: "Quit All")) { QuitApps.quit(keepingFront: false) })
+        if let name = QuitApps.frontApp?.localizedName {
+            menu.addItem(
+                ActionItem(String(localized: "All but \(name)")) { QuitApps.quit(keepingFront: true) })
+        }
+        item.submenu = menu
+        return item
     }
 
     /// ModeDock is activated so the alert shows in front.

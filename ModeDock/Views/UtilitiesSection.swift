@@ -63,6 +63,7 @@ struct UtilitiesSection: View {
     let utilities: UtilitiesController
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     @State private var confirmingTrash = false
+    @State private var confirmingQuit = false
 
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
@@ -94,10 +95,19 @@ struct UtilitiesSection: View {
                     }
                     .tip("Black out the screens and turn off the keyboard while you clean them.")
                 }
+                if !hidden.contains(.quitApps) {
+                    ActionTile(title: String(localized: "Quit Apps…"), systemImage: "xmark.app") {
+                        confirmingQuit = true
+                    }
+                    .tip("Quit every open app, or all but the one in front. ModeDock asks first.")
+                }
             }
 
             if confirmingTrash {
                 TrashConfirmation(utilities: utilities) { confirmingTrash = false }
+            }
+            if confirmingQuit {
+                QuitAppsConfirmation { confirmingQuit = false }
             }
             ErrorLabel(utilities.lastError)
         }
@@ -131,6 +141,7 @@ struct RowsUtilitiesSection: View {
     let utilities: UtilitiesController
     @AppStorage(SettingsKey.hiddenItems) private var hiddenItems = PanelItem.defaultHidden
     @State private var confirmingTrash = false
+    @State private var confirmingQuit = false
 
     private var hidden: Set<PanelItem> { PanelItem.hidden(in: hiddenItems) }
 
@@ -183,8 +194,21 @@ struct RowsUtilitiesSection: View {
                 }
             }
 
+            if !hidden.contains(.quitApps) {
+                RowGroup {
+                    Row {
+                        Button("Quit Apps…") { confirmingQuit = true }.buttonStyle(.plain)
+                        Spacer()
+                    }
+                    .tip("Quit every open app, or all but the one in front. ModeDock asks first.")
+                }
+            }
+
             if confirmingTrash {
                 TrashConfirmation(utilities: utilities) { confirmingTrash = false }
+            }
+            if confirmingQuit {
+                QuitAppsConfirmation { confirmingQuit = false }
             }
             ErrorLabel(utilities.lastError)
         }
