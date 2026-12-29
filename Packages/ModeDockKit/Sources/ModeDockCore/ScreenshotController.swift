@@ -70,6 +70,10 @@ public struct ScreenshotOptions: Equatable, Sendable {
     public var combinesScreens: Bool
     /// Only files saved as captured keep the extended range.
     public var hdr: Bool
+    /// What file names start with, before the date.
+    public var name: String
+
+    public static let defaultName = "ModeDock"
 
     /// screencapture writes HDR captures as HEIC whatever format is asked for.
     public var fileFormat: ScreenshotFormat { hdr ? .heic : format }
@@ -77,7 +81,7 @@ public struct ScreenshotOptions: Equatable, Sendable {
     public init(
         destination: ScreenshotDestination, format: ScreenshotFormat = .png, includePointer: Bool = false,
         playSound: Bool = true, windowShadow: Bool = true, delay: Int = 0,
-        combinesScreens: Bool = false, hdr: Bool = false
+        combinesScreens: Bool = false, hdr: Bool = false, name: String = defaultName
     ) {
         self.destination = destination
         self.format = format
@@ -87,6 +91,20 @@ public struct ScreenshotOptions: Equatable, Sendable {
         self.delay = delay
         self.combinesScreens = combinesScreens
         self.hdr = hdr
+        self.name = name
+    }
+
+    /// `name` made safe for a file name, or the default when nothing usable is left.
+    var fileNamePrefix: String {
+        let separators = CharacterSet(charactersIn: "/:").union(.controlCharacters).union(.newlines)
+        var safe = name.components(separatedBy: separators).joined(separator: "-")
+            .trimmingCharacters(in: .whitespaces)
+        // A leading dot would hide the file.
+        while safe.hasPrefix(".") { safe.removeFirst() }
+        // File names hold 255 bytes; this leaves room for the date, number and extension.
+        while safe.utf8.count > 200 { safe.removeLast() }
+        safe = safe.trimmingCharacters(in: .whitespaces)
+        return safe.isEmpty ? Self.defaultName : safe
     }
 }
 
@@ -268,7 +286,7 @@ public final class ScreenshotController {
     }
 
     public func fileURLs(in folder: URL, count: Int, options: ScreenshotOptions, date: Date) -> [URL] {
-        let base = "ModeDock \(Self.timestamp(date))"
+        let base = "\(options.fileNamePrefix) \(Self.timestamp(date))"
         let suffixes = count > 1 ? (1...count).map { " (\($0))" } : [""]
         var attempt = 1
         while true {

@@ -116,7 +116,8 @@ enum ScreenshotSettings {
             windowShadow: defaults.object(forKey: SettingsKey.screenshotShadow) as? Bool ?? true,
             delay: defaults.integer(forKey: SettingsKey.screenshotDelay),
             combinesScreens: defaults.object(forKey: SettingsKey.screenshotCombineScreens) as? Bool ?? true,
-            hdr: defaults.bool(forKey: SettingsKey.screenshotHDR)
+            hdr: defaults.bool(forKey: SettingsKey.screenshotHDR),
+            name: defaults.string(forKey: SettingsKey.screenshotName) ?? ScreenshotOptions.defaultName
         )
     }
 

@@ -56,7 +56,7 @@ enum ConfigGroup: String, CaseIterable, Identifiable, Codable, CodingKeyRepresen
                 SettingsKey.screenshotHDR, SettingsKey.screenshotPointer, SettingsKey.screenshotPointerEverywhere,
                 SettingsKey.screenshotSound, SettingsKey.screenshotShadow, SettingsKey.screenshotNotice,
                 SettingsKey.screenshotNoticePicture, SettingsKey.screenshotHidesPanel, SettingsKey.screenshotDelay,
-                SettingsKey.screenshotCombineScreens, SettingsKey.colorFormat,
+                SettingsKey.screenshotCombineScreens, SettingsKey.screenshotName, SettingsKey.colorFormat,
             ]
         case .shortcuts: [SettingsKey.profileCycleScope]
         case .profiles: []

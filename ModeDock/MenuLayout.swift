@@ -161,6 +161,8 @@ enum SettingsKey {
     static let screenshotDestination = "screenshotDestination"
     /// A folder path; empty for the folder macOS saves screenshots to.
     static let screenshotFolder = "screenshotFolder"
+    /// What saved file names start with; empty for "ModeDock".
+    static let screenshotName = "screenshotName"
     static let screenshotFormat = "screenshotFormat"
     static let screenshotHDR = "screenshotHDR"
     static let screenshotPointer = "screenshotPointer"

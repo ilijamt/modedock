@@ -1003,6 +1003,7 @@ private struct ScreenshotSettingsView: View {
     let screenshots: ScreenshotController
     @AppStorage(SettingsKey.screenshotDestination) private var destination = ScreenshotSettings.folder
     @AppStorage(SettingsKey.screenshotFolder) private var folder = ""
+    @AppStorage(SettingsKey.screenshotName) private var name = ""
     @AppStorage(SettingsKey.screenshotFormat) private var format = ScreenshotFormat.png.rawValue
     @AppStorage(SettingsKey.colorFormat) private var colorFormat = ColorFormat.hex.rawValue
     @AppStorage(SettingsKey.screenshotPointer) private var includePointer = false
@@ -1083,6 +1084,10 @@ private struct ScreenshotSettingsView: View {
                 }
             }
             .disabled(!ScreenshotSettings.savesToFolder(destination))
+            TextField("Name:", text: $name, prompt: Text(verbatim: ScreenshotOptions.defaultName))
+                .frame(maxWidth: 280)
+                .help("What file names start with. The date and time are added after it.")
+                .disabled(!ScreenshotSettings.savesToFolder(destination))
             Picker("Format:", selection: $format) {
                 ForEach(ScreenshotFormat.allCases) { Text($0.title).tag($0.rawValue) }
             }

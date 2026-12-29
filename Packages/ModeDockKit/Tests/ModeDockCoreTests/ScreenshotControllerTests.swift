@@ -147,6 +147,25 @@ struct ScreenshotControllerTests {
                 == ["ModeDock 2026-11-15 at 01.23.45.heic"])
     }
 
+    @Test(arguments: [
+        ("Screenshot", "Screenshot"),
+        ("  My shots ", "My shots"),
+        ("", "ModeDock"),
+        ("   ", "ModeDock"),
+        ("a/b:c", "a-b-c"),
+        ("../x", "-x"),
+        (".hidden", "hidden"),
+        (String(repeating: "é", count: 150), String(repeating: "é", count: 100)),
+    ])
+    func namesFilesAsAsked(name: String, prefix: String) {
+        let controller = ScreenshotController(system: FakeScreenshotSystem())
+        var named = options()
+        named.name = name
+        #expect(
+            controller.fileURLs(in: folder, count: 1, options: named, date: date).map(\.lastPathComponent)
+                == ["\(prefix) 2026-11-15 at 01.23.45.png"])
+    }
+
     @Test func capturesTheScreenUnderTheMouseByItsIndex() async {
         let system = FakeScreenshotSystem()
         let controller = ScreenshotController(system: system)
